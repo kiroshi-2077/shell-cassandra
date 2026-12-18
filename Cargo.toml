@@ -1,0 +1,122 @@
+# Modified for Shellscope from milo-guards. See NOTICE.
+[workspace.lints.rust]
+# `unsafe_code = forbid`: no guard needs unsafe, and a crate that ever does
+# must downgrade this consciously rather than slip it in.
+unsafe_code = "forbid"
+rust_2018_idioms = { level = "warn", priority = -1 }
+elided_lifetimes_in_paths = "allow"  # part of rust_2018_idioms; pure style, very noisy, no bug value
+unreachable_pub = "warn"
+unused_qualifications = "warn"
+# Every public item is documented: docs.rs is where a caller reads a guard
+# first, and `just lint` denies warnings, so an undocumented `pub` item does
+# not build.
+missing_docs = "warn"
+# `cargo llvm-cov` sets `cfg(coverage)`; the timing tests skip themselves there.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage)'] }
+
+[workspace.lints.clippy]
+# Strict-but-sensible bar across the workspace. `pedantic` catches "you
+# should know better as a Rust dev" issues; a hand-picked slice of
+# `restriction` catches leftover scaffolding (todo/dbg) and forces a
+# conscious choice around panicking APIs. The whole `restriction` and
+# `nursery` groups stay off (too many false positives for a stable bar).
+pedantic = { level = "warn", priority = -1 }
+# The one nursery lint with clear value.
+redundant_clone = "warn"
+# Denied, at the limit in clippy.toml (`too-many-lines-threshold`): a function
+# past it is hard to read, so logic is split into named steps. Only a genuine
+# data table (one arm per program, rule or row, read top to bottom) may carry
+# `#[allow(clippy::too_many_lines, reason = "a table of ..., one arm each")]`.
+too_many_lines = "deny"
+# Denied, at the limit in clippy.toml (`cognitive-complexity-threshold`): a
+# function with tangled branching and nesting is split into named steps.
+cognitive_complexity = "deny"
+# Denied, at the limit in clippy.toml (`too-many-arguments-threshold`): a long
+# parameter list is grouped into a small struct.
+too_many_arguments = "deny"
+# Denied, at the limits in clippy.toml: two-state flags that can all vary
+# together are an enum or a small struct, not positional bools.
+fn_params_excessive_bools = "deny"
+struct_excessive_bools = "deny"
+# Denied: one huge variant makes every value of the enum that big; box it.
+large_enum_variant = "deny"
+module_name_repetitions = "allow"   # `shell::Shell` style is fine
+missing_errors_doc = "allow"         # we don't doc internal error variants
+missing_panics_doc = "allow"         # we don't doc internal panic conditions
+must_use_candidate = "warn"          # every public function that returns a value is `#[must_use]`
+return_self_not_must_use = "warn"
+similar_names = "allow"              # `arg` / `args`, `dir` / `dirs`, etc.
+unused_self = "allow"                # often intentional for trait-shaped methods
+match_same_arms = "allow"            # explicit arms aid readability over fall-through
+items_after_statements = "allow"     # localised helper fns inside callers are fine
+match_wildcard_for_single_variants = "allow"  # forwards-compat against new variants
+assert_is_empty = "allow"            # new in 1.99: `assert!(v.is_empty())` would become `assert_eq!(v, [] as [T; 0])`, which reads worse
+needless_continue = "allow"          # explicit `continue` reads cleaner in long loops
+needless_pass_by_value = "allow"     # owned data passed in by design
+struct_field_names = "allow"         # repeated prefixes match domain vocabulary
+
+# --- hand-picked `restriction` lints (NOT the whole group) ---
+# Leftover scaffolding that must never reach a release build.
+dbg_macro = "deny"
+todo = "warn"                        # flag but don't block work-in-progress
+unimplemented = "deny"
+# Panicking APIs: force a conscious choice. A guard runs on every command an
+# agent sends, so a panic there fails the caller's turn. Tests are exempt via
+# `allow-{unwrap,expect,panic}-in-tests` in clippy.toml.
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+# Misc correctness/clarity hardening with low false-positive rates.
+mem_forget = "deny"
+exit = "deny"                        # a library never ends the caller's process
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/code",
+    "crates/shell",
+    "extensions/shell-ops-yaml",
+]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2021"
+authors = ["Shellscope contributors", "Camilo Azula"]
+license = "MIT OR Apache-2.0"
+publish = false
+keywords = ["ai-agent", "shell", "static-analysis", "filesystem"]
+categories = ["development-tools", "command-line-interface"]
+rust-version = "1.90"
+
+[workspace.dependencies]
+shellscope-core  = { path = "crates/core", version = "0.4.0" }
+shellscope-code  = { path = "crates/code", version = "0.4.0", default-features = false }
+
+# tree-sitter's `links` key allows one version of the runtime in a whole
+# lockfile, ours and every caller's. Callers that also parse with
+# tree-sitter hold it at 0.26, so it stays on 0.26 until they move: a bump
+# here is a bump there.
+# The grammars depend on `tree-sitter-language` only, so any release built
+# for that runtime fits.
+tree-sitter            = "0.26"
+tree-sitter-bash       = "0.25"
+tree-sitter-powershell = "0.26"
+tree-sitter-batch      = "0.11"
+tree-sitter-python     = "0.25"
+tree-sitter-javascript = "0.25"
+# 0.23.1, the newest release, built for the `tree-sitter-language` runtime
+# above (its parser is of ABI 14, which 0.26 reads). Its scanner keeps its
+# state in a buffer of 1 KB, with a string's nesting and a heredoc's word in
+# a byte each: the code reader's scan refuses code past what fits.
+tree-sitter-ruby       = "0.23"
+# 2.1.2, the maintained grammar of the tree-sitter-perl organisation (not the
+# older `tree-sitter-perl`, whose scanner writes a heredoc word into a buffer
+# of 1,000 bytes with no bound, reads an empty queue and does not serialize
+# its heredoc state). Its parser is of ABI 15, which 0.26 reads. Its scanner
+# is C, keeps its state in the 1 KB the runtime gives it (at most 43
+# nested quotes, 8 heredocs of words up to 8 characters), and asks the host's C
+# library one thing, whether a character is a space (`iswspace`): the code
+# reader's scan refuses code past what fits or that holds a blank the
+# libraries class differently.
+ts-parser-perl         = "2.1"

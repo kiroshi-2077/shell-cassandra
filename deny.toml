@@ -1,0 +1,45 @@
+# Modified for Shellscope from milo-guards. See NOTICE.
+# Dependency policy for cargo deny check.
+[graph]
+targets = [
+    { triple = "aarch64-apple-darwin" },
+    { triple = "x86_64-apple-darwin" },
+    { triple = "x86_64-unknown-linux-gnu" },
+    { triple = "x86_64-pc-windows-msvc" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.8
+# Only the licences the dependency graph uses today. A new licence is added
+# deliberately, in the pull request that brings in the crate that needs it,
+# with that crate named in a comment beside the line. `cargo deny check
+# licenses` warns about a line nothing uses: remove it.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Zlib",
+    "Unicode-3.0",
+]
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "allow"   # transitive duplicates are upstream's call
+wildcards = "deny"
+allow-wildcard-paths = true   # internal path deps in [workspace.dependencies]
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
+
+[advisories]
+version = 2
+db-path = "$CARGO_HOME/advisory-dbs"
+db-urls = ["https://github.com/rustsec/advisory-db"]
+yanked = "deny"
+ignore = []

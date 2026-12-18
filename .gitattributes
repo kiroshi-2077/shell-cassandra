@@ -1,0 +1,3 @@
+# Modified for Shellscope from milo-guards. See NOTICE.
+# Preserve LF in text fixtures on all platforms.
+* text=auto eol=lf

@@ -1,0 +1,614 @@
+# Which code is understood (`understand`): the strict, fail-closed subset.
+# Anything outside it is not understood, and each language holds a case for
+# every way out of it. `importing` is understood code that loads a module when
+# it runs, as Python does even without an import.
+
+# Python that computes is understood. What is understood does nothing to a
+# file: no act found in understood code is no act.
+python understand=importing acts="" | print(1+1)
+python understand=importing | print('hi')
+python understand=importing | x = 1\nx += 2\nprint(x)
+python understand=importing | a, b = 1, 2\nprint(a + b)
+python understand=importing | x = 1\nif x:\n    print(x)\nelse:\n    print(0)
+python understand=importing | print(len('abc'), max(1, 2), sorted([3, 1]))
+# The modules built into the interpreter binary.
+python understand=importing | import sys\nprint(sys.argv)
+python understand=importing | import sys; print(sys.version)
+python understand=importing acts="" | import sys\nprint(sys.stdin.read())
+python understand=importing | import time\nprint(time.time())
+python understand=importing | import errno\nprint(errno.ENOENT)
+python understand=importing | import itertools, errno
+python understand=importing | import sys, time, errno\nprint(sys.argv, time.monotonic())
+# `open` is on the list because the reader judges it by its path and mode
+# (`acts.cases`).
+python understand=importing | open('out.txt', 'w')
+python understand=importing | print(open('x').read())
+python understand=importing | print('x'.upper(), [1, 2].count(1))
+
+# Python outside the subset is not understood. It does not parse, or holds
+# no statement.
+python understand=no | if 1:
+python understand=no |
+python understand=no | # a comment
+python understand=no | pass if
+# It does not run straight through.
+python understand=no | def f(): return 1
+python understand=no | class A: pass
+python understand=no | f = lambda: 1
+python understand=no | for i in range(3): print(i)
+python understand=no | while False: pass
+python understand=no | print([i for i in range(3)])
+python understand=no | print(i for i in range(3))
+python understand=no | try:\n    print(1)\nexcept Exception:\n    pass
+python understand=no | with open('x') as f:\n    print(1)
+python understand=no | match 1:\n    case 1:\n        print(1)
+python understand=no | @dec\ndef f(): pass
+python understand=no | print(*[1, 2])
+# A call or an import that is not on the list.
+python understand=no | import os\nprint(os.getcwd())
+python understand=no | import os\nos.remove('x')
+python understand=no | import os.path
+python understand=no | import json as j\nj.dumps(1)
+# A module that is a file looked up in the folder the code runs in first,
+# however little the code does with it.
+python understand=no | import json
+python understand=no | import json, sys\njson.load(sys.stdin)
+python understand=no | import re\nprint(re.sub('a', 'b', 'abc'))
+python understand=no | import math\nprint(math.pi)
+python understand=no | import sys, json
+python understand=no | import enum
+# The built-in modules, used beyond the few members on the list.
+python understand=no | import builtins\nbuiltins.exec('1')
+python understand=no | import builtins\nprint(builtins.len('a'))
+python understand=no | import time\ntime.sleep(0)
+python understand=no | import itertools\nprint(itertools.count())
+python understand=no | import errno\nprint(errno.strerror(2))
+python understand=no | import sys\nprint(sys.modules)
+python understand=no | import sys\nsys.stdout.write('x')
+python understand=no | from json import dumps\ndumps(1)
+python understand=no | import sys\nsys.exit(0)
+python understand=no | import sys\nprint(sys.path)
+python understand=no | input()
+python understand=no | exit()
+python understand=no | getattr(print, '__call__')(1)
+python understand=no | x = print\nx(1)
+python understand=no | print(list(map(open, ['a'])))
+python understand=no | f()()
+# Run-time code, and a name nothing bound.
+python understand=no | eval('1')
+python understand=no | exec('x = 1')
+python understand=no | __import__('os')
+python understand=no | print(os.getcwd())
+python understand=no | print(math.pi)
+python understand=no | json.dumps(1)
+# Reaching into an object, and a name that is not plain.
+python understand=no | print(().__class__)
+python understand=no | _x = 1
+python understand=no | print = 1
+python understand=no | import os\nos.environ['X'] = '1'
+python understand=no | print(\u{ff3f}\u{ff3f}class\u{ff3f}\u{ff3f})
+# A control character, a line separator.
+python understand=no | print(1)\u{0}
+python understand=no | print(1)\u{2028}print(2)
+
+# JavaScript that computes is understood, and does nothing to a file.
+javascript understand=yes acts="" | console.log(1)
+javascript understand=yes | console.log('hi')
+javascript understand=yes | let x = 1; x += 2; console.log(x)
+javascript understand=yes | const a = [1, 2]; console.log(a.length)
+javascript understand=yes | if (1) { console.log(1) } else { console.log(0) }
+javascript understand=yes | console.log(Math.max(1, 2), parseInt('3'))
+javascript understand=yes acts="" | console.log(JSON.stringify({a: 1}))
+javascript understand=yes | console.log('x'.toUpperCase().trim())
+javascript understand=yes | 1 + 1
+
+# JavaScript outside the subset is not understood. It does not parse, or
+# holds no statement.
+javascript understand=no | if (
+javascript understand=no |
+javascript understand=no | // a comment
+javascript understand=no | {}
+javascript understand=no | if (1) {}
+# It does not run straight through.
+javascript understand=no | function f() { return 1 }
+javascript understand=no | const f = () => 1
+javascript understand=no | class A {}
+javascript understand=no | for (let i = 0; i < 3; i++) console.log(i)
+javascript understand=no | while (false) {}
+javascript understand=no | try { console.log(1) } catch (e) {}
+javascript understand=no | switch (1) { case 1: console.log(1) }
+javascript understand=no | (async () => { await 1 })()
+javascript understand=no | console.log(...[1, 2])
+javascript understand=no | new Date()
+# A call, a member or a module that is not on the list.
+javascript understand=no | process.exit(0)
+javascript understand=no | process.env
+javascript understand=no | console.log(process.version)
+javascript understand=no | require('fs')
+javascript understand=no | import('fs')
+javascript understand=no | require('fs').readFileSync('x')
+javascript understand=no | setTimeout(() => 1, 1)
+javascript understand=no | Date.now()
+javascript understand=no | Buffer.from('x')
+javascript understand=no | Object.keys({})
+javascript understand=no | Bun.write('f', 'x')
+javascript understand=no | Deno.readTextFileSync('x')
+javascript understand=no | const p = console.log; p(1)
+javascript understand=no | eval('1')
+javascript understand=no | Function('return 1')()
+# Writing to what is not a plain name.
+javascript understand=no | console.log = 1
+javascript understand=no | process.env.X = '1'
+javascript understand=no | ({}).__proto__
+javascript understand=no | console.log(\u{ff43}onsole)
+# A control character, a line separator.
+javascript understand=no | console.log(1)\u{0}
+javascript understand=no | console.log(1)\u{2028}console.log(2)
+
+# Python 2 (`understand_python2`) imports only `sys` and `errno` whole.
+python2 understand=importing | print(1+1)
+python2 understand=importing | import sys\nprint(sys.argv)
+python2 understand=importing | import sys; print(sys.version)
+python2 understand=importing | import errno\nprint(errno.ENOENT)
+python2 understand=importing | import sys, errno
+# Not built into the Python 2 binary: looked up in the working folder first.
+python2 understand=no | import builtins
+python2 understand=no | import time
+python2 understand=no | import time\nprint(time.time())
+python2 understand=no | import itertools
+python2 understand=no | import sys, time
+python2 understand=no | import json
+python2 understand=no | print(time.time())
+python2 understand=no | time = 1
+python2 understand=no | import sys\nsys.exit(0)
+
+# Ruby that computes and prints is understood, and loads nothing when it
+# runs: Ruby looks in no folder of the code's own for a library it loads
+# by itself.
+ruby understand=yes acts="" | puts 1 + 1
+ruby understand=yes | puts 'hi'
+ruby understand=yes | print "a", "b"
+ruby understand=yes | p [1, 2], {a: 1}
+ruby understand=yes | x = 1\nx += 2\nputs x
+ruby understand=yes | a, b = 1, 2\nputs a + b
+ruby understand=yes | x = 1\nif x > 0 then puts x elsif x < 0 then puts 0 else puts 1 end
+ruby understand=yes | x = 1\nputs x unless x.zero?
+ruby understand=yes | x = 2\nputs(x.even? ? 'even' : 'odd')
+ruby understand=yes | puts "a-b".split('-').join(',').upcase
+ruby understand=yes | x = 'b'\nputs "a#{x}c".length
+ruby understand=yes | puts format('%05d', 42)
+ruby understand=yes | puts Integer('12') * 2
+ruby understand=yes | puts Math.sqrt(2) + Math::PI
+ruby understand=yes | puts [3, 1, 2].sort.first
+ruby understand=yes | puts :sym
+ruby understand=yes | x = [1, 2]\nputs x[0]
+ruby understand=yes | # a comment\nputs 1
+
+# Ruby outside the subset is not understood. It does not parse, or holds
+# no statement.
+ruby understand=no | puts(
+ruby understand=no |
+ruby understand=no | # only a comment
+ruby understand=no | =begin\nonly a comment\n=end
+# A name before the code sets it is a call of a method of that name.
+ruby understand=no | puts x
+ruby understand=no | puts x\nx = 1
+ruby understand=no | exit
+ruby understand=no | fork
+ruby understand=no | gets
+# A call off the list, of a name or a method; a name on the list set.
+ruby understand=no | system('ls')
+ruby understand=no | exec 'ls'
+ruby understand=yes | File.write('out.txt', 'x')
+ruby understand=yes | puts File.read('README.md')
+ruby understand=yes | puts File.readlines('x').length
+ruby understand=yes | puts File.exist?('x')
+ruby understand=no | File.open('x', 'w')
+ruby understand=no | File.new('x')
+ruby understand=no | File.foreach('x') { |l| puts l }
+ruby understand=no | File.delete('x')
+ruby understand=no | File.popen('ls')
+ruby understand=no | IO.read('|id')
+ruby understand=no | File.read('x') { 1 }
+ruby understand=no | x = File\nputs x.read('a')
+ruby understand=no | require 'json'
+ruby understand=no | eval('1')
+ruby understand=no | puts 1.send(:+, 2)
+ruby understand=no | 'x'.instance_eval('1')
+ruby understand=no | puts 'x'.method(:upcase)
+ruby understand=no | puts = 1
+ruby understand=no | puts = 1\nputs 2
+ruby understand=no | p = 1
+ruby understand=no | puts Math.send(:sqrt, 2)
+ruby understand=no | puts Kernel.puts(1)
+ruby understand=no | Math::sqrt(2)
+# No constant but `Math`, no global, instance or class variable, no `self`.
+ruby understand=no | puts ENV['HOME']
+ruby understand=no | puts ARGV[0]
+ruby understand=no | puts File
+ruby understand=no | puts Object.new
+ruby understand=no | puts $stdout
+ruby understand=no | $stdout = 1
+ruby understand=no | @x = 1
+ruby understand=no | puts __FILE__
+ruby understand=no | puts self
+ruby understand=no | x = 1\nputs x.frozen?.class
+# No block, function, class, loop, `begin`, `case` or jump.
+ruby understand=no | [1].each { |x| puts x }
+ruby understand=no | 3.times do puts 1 end
+ruby understand=no | f = -> { 1 }
+ruby understand=no | def f; 1; end
+ruby understand=no | class A; end
+ruby understand=no | while false do end
+ruby understand=no | begin\n  puts 1\nrescue\nend
+ruby understand=no | case 1 when 1 then puts 1 end
+ruby understand=no | return
+ruby understand=no | BEGIN { puts 1 }
+ruby understand=no | alias s puts
+ruby understand=no | puts(*[1])
+ruby understand=no | puts(**{})
+ruby understand=no | puts(&:x)
+ruby understand=no | defined?(x)
+# No literal the grammar reads otherwise than Ruby may, nor one that runs:
+# a heredoc, a `%` literal, a regular expression, a command string, a
+# character, a symbol with `#{…}`.
+ruby understand=no | puts <<~A\n  x\nA
+ruby understand=no | puts %w(a b)
+ruby understand=no | puts %q(x)
+ruby understand=no | puts 'a' =~ /a/
+ruby understand=no | puts `ls`
+ruby understand=no | puts ?a
+ruby understand=no | puts :"a#{1}"
+ruby understand=no | puts 'a' + "#{`ls`}"
+# Code with a control character other than a newline or a tab, or text not
+# in ASCII, which another encoding may read otherwise.
+ruby understand=no | puts 1\u{0}
+ruby understand=no | puts 1\rputs 2
+ruby understand=no | puts 'é'
+ruby understand=no | __END__\nputs 1
+# A key alone (`{exit:}`) is the value of the name: a call of the method of
+# that name when no local holds it.
+ruby understand=no | p({exit:})
+ruby understand=no | puts(fork:)
+ruby understand=yes | p({a: 1}, b: 2)
+ruby understand=no | puts 1\n__END__\nx
+ruby understand=no | puts 1\n__END__ x
+# A document the grammar ends where Ruby does not is not read whole, and a
+# plain one is.
+ruby understand=no | =begin\n=endx\ny = "\n=end\nputs 1 #"\nputs y
+ruby understand=no | =begin\n=end=\ny = "\n=end\nputs 1 #"\nputs y
+ruby understand=no | =begin\n=end#\ny = "\n=end\nputs 1 #"\nputs y
+ruby understand=no | =begin\n  =end\ny = "\n=end\nputs 1 #"\nputs y
+ruby understand=no | =begin\n\t=end\ny = "\n=end\nputs 1 #"\nputs y
+ruby understand=no | =begin\n*=end\ny = "\n=end\nputs 1 #"\nputs y
+ruby understand=yes | =begin\nnotes\n=end\nputs 1
+ruby understand=yes | #!/usr/bin/env ruby\nputs 1
+ruby understand=no | #!ruby -r/tmp/evil\nputs 1
+ruby understand=no | #!/usr/bin/env ruby -I/tmp -rjson\nputs 1
+ruby understand=no | #!/usr/bin/env ruby -w\nputs 1
+ruby understand=no | #!/bin/sh\nputs 1
+# Escapes in a string are read whole only when the code and the grammar agree
+# on their length: a letter of the short list, an escaped line end, octal,
+# `\x` and `\u` with their digits. A control or meta escape takes a
+# character more in Ruby, a quote too.
+ruby understand=no | x = "\\c"; y = "; puts 1; z = "; w = 1 #"
+ruby understand=no | x = "\\C-"; y = "; puts 1; z = "; w = 1 #"
+ruby understand=no | x = "\\M-"; y = "; puts 1; z = "; w = 1 #"
+ruby understand=no | x = "\\M-\\C-"; y = "; puts 1; z = "; w = 1 #"
+ruby understand=no | x = "\\c\\M-"; y = "; puts 1; z = "; w = 1 #"
+ruby understand=no | puts "\\z"
+ruby understand=no | puts "\\u{41}"
+ruby understand=no | puts "\\8"
+ruby understand=yes | puts "a\\tb\\n\\x41\\u0041\\101\\"\\#\\\\"
+ruby understand=yes | puts "a\\\nb"
+ruby understand=no | x = "#$\\\\c"; y = "; puts 1; z = "; w = 1 #"
+
+# `File.read` and the like open one file, by a mode that only reads: a path
+# that starts with `|` runs a command in some Rubies, and a mode may write.
+ruby understand=yes | puts File.read('x', encoding: 'utf-8')
+ruby understand=yes | puts File.readlines('x', chomp: true).length
+ruby understand=yes | File.write('out.txt', 'x', mode: 'a')
+ruby understand=no | File.read('x', mode: 'w')
+ruby understand=no | File.read('x', {mode: 'w'})
+ruby understand=no | File.read('x', open_args: ['w'])
+ruby understand=no | File.readlines('x', flags: 513)
+ruby understand=no | File.read('x', **{})
+ruby understand=no | File.read('|id')
+ruby understand=no | File.write('|id', 'x')
+ruby understand=no | x = '|id'\nFile.read(x)
+ruby understand=no | File.read("a#{1}")
+ruby understand=no | File.read("\\x7cid")
+ruby understand=no | opts = {}\nFile.read('x', opts)
+ruby understand=no | File.read('x', ({}))
+ruby understand=no | File.read('x', {}.freeze)
+ruby understand=no | File.read('x', true ? {} : nil)
+ruby understand=no | a = [1]\nFile.read('x', a[0])
+ruby understand=yes | puts File.read('x', 10, 0)
+ruby understand=yes | puts File.read('x', nil, 0)
+
+# Perl that computes and prints is understood, from a small allow-list: its
+# lexer reads a `/`, a `<` or a `{` by what comes before it, so the subset is
+# what one pass over the text accepts, and no parse decides it. Nothing in it
+# loads a library.
+perl understand=yes acts="" | print 1 + 1;
+perl understand=yes acts="" | print 1+1
+perl understand=yes acts="" | print 'hi';
+perl understand=yes acts="" | print "a", "b";
+perl understand=yes acts="" | say "hi";
+perl understand=yes acts="" | printf("%05d\\n", 42);
+perl understand=yes acts="" | print sprintf('%s-%s', 'a', 'b');
+perl understand=yes acts="" | print "line\\n";
+perl understand=yes acts="" | print "tab\\there\\\\ \\" \\$ \\@ \\e \\a \\0 \\r";
+perl understand=yes acts="" | print STDERR "x";
+perl understand=yes acts="" | print STDOUT 1;
+perl understand=yes acts="" | print(STDERR "x");
+perl understand=yes acts="" | my $x = 1;\nprint $x;
+perl understand=yes acts="" | my $x = 1;\n$x += 2;\nprint $x;
+perl understand=yes acts="" | my ($a, $b) = (1, 2);\nprint $a + $b;
+perl understand=yes acts="" | my ($a, $b);\n$a = 1;\n$b = $a * 3;\nprint $b;
+perl understand=yes acts="" | my @a = (1, 2, 3);\nprint $a[0], scalar(@a);
+perl understand=yes acts="" | my @a = (3, 1, 2);\nprint join(',', sort @a);
+perl understand=yes acts="" | my @a;\npush @a, 1, 2;\nmy $v = pop @a;\nunshift @a, 0;\nshift(@a);\nprint $v;
+perl understand=yes acts="" | my %h = (a => 1, b => 2);\nprint $h{a} + $h{'b'};
+perl understand=yes acts="" | my %h = (a => 1);\nprint join(',', keys %h), values %h;
+perl understand=yes acts="" | my %h = (a => 1);\nprint exists $h{a} ? 'y' : 'n';
+perl understand=yes acts="" | my %h = (a => 1);\ndelete $h{a};\n$h{c} = 2;\nprint defined $h{c};
+perl understand=yes acts="" | my $x = 1;\nif ($x > 0) { print 'pos' } elsif ($x < 0) { print 'neg' } else { print 'zero' }
+perl understand=yes acts="" | my $x = 1;\nunless ($x) { print 0 } else { print 1 }
+perl understand=yes acts="" | my $x = 1;\nprint $x if $x;
+perl understand=yes acts="" | my $x = 1;\nprint $x unless $x == 2;
+perl understand=yes acts="" | my $x = 2;\nprint $x % 2 ? 'odd' : 'even';
+perl understand=yes acts="" | my $x = 4;\nprint $x / 2;
+perl understand=yes acts="" | my $x = 4;\nprint $x/2;
+perl understand=yes acts="" | print 4 / 2;
+perl understand=yes acts="" | print((1 + 2) / 3);
+perl understand=yes acts="" | print 'a' . 'b' x 3;
+perl understand=yes acts="" | print "ab" x 3;
+perl understand=yes acts="" | my $n = 'b';\nprint "a${n}c $n";
+perl understand=yes acts="" | my @l = (1, 2);\nprint "@l";
+perl understand=yes acts="" | print length("abc") + abs(-2) + int(2.5) + sqrt(4) + hex('ff') + oct('7');
+perl understand=yes acts="" | print uc 'a', lc 'B', ucfirst('c'), lcfirst('D');
+perl understand=yes acts="" | print ord('a'), chr(65), index('abc', 'b'), rindex('abc', 'b'), substr('abc', 1, 1);
+perl understand=yes acts="" | print sin(0), cos(0), atan2(1, 1), exp(1), log(10);
+perl understand=yes acts="" | print reverse(1, 2);
+perl understand=yes acts="" | print time;
+perl understand=yes acts="" | print time - 1;
+perl understand=yes acts="" | print time();
+perl understand=yes acts="" | print 1 && 2 || 3;
+perl understand=yes acts="" | print 1 and print 2;
+perl understand=yes acts="" | print 'a' eq 'b' ? 1 : 2;
+perl understand=yes acts="" | print 1 <=> 2, 'a' cmp 'b', 1 != 2;
+perl understand=yes acts="" | print !1;
+perl understand=yes acts="" | print -1, +2, - 3;
+perl understand=yes acts="" | print 1e3 + 1.5 + 10;
+perl understand=yes acts="" | # a comment\nprint 1;
+perl understand=yes acts="" | print 1; # trailing
+perl understand=yes acts="" | my $s = 'a';\n$s .= 'b';\nprint $s
+perl understand=yes acts="" | print 'it\\'s', 'a\\\\b';
+
+# Perl outside the subset is not understood. It does not parse, or holds no
+# statement.
+perl understand=no | print(
+perl understand=no |
+perl understand=no | ;
+perl understand=no | # only a comment
+perl understand=no | =pod\nonly a comment\n=cut
+# What Perl runs with a line of its own, or a document.
+perl understand=no | #!/usr/bin/perl\nprint 1;
+perl understand=no | print 1;\n=head1 x\n=cut\nprint 2;
+perl understand=no | print 1;\n__END__\nprint 2;
+perl understand=no | print 1;\n__DATA__\nx
+perl understand=no | print "é";
+perl understand=no | print 1\u{1}
+# No name nothing declared: no `$_`, `%ENV`, `@ARGV`, punctuation variable.
+perl understand=no | print $x;
+perl understand=no | my $x = $x;
+perl understand=no | print $x;\nmy $x = 1;
+perl understand=no | print $_;
+perl understand=no | print $ENV{HOME};
+perl understand=no | print @ARGV;
+perl understand=no | print $0, $1, $&, $$, $@, $!;
+perl understand=no | my $_ = 1;
+perl understand=no | my %ENV = (a => 1);
+perl understand=no | my @ARGV;
+perl understand=no | my $x = 1;\nprint $y;
+perl understand=no | my $x = 1;\nprint @x;
+perl understand=no | my $x = 1;\nprint $x[0];
+perl understand=no | my @x;\nprint $x;
+perl understand=no | my $x = 1;\nprint $x{a};
+perl understand=no | if (1) { my $x = 1 }\nprint $x;
+perl understand=no | my $x = 1, print $x;
+perl understand=no | if (my $x = 1) { print 1 }
+# An assignment only to what `my` declared.
+perl understand=no | $x = 1;
+perl understand=no | our $x = 1;
+perl understand=no | local $x = 1;
+perl understand=no | my $x;\n($x) = 1;
+perl understand=no | my $x;\n1 = $x;
+perl understand=no | my $x;\nuc($x) = 1;
+# A string that interpolates more than a declared name.
+perl understand=no | print "$x";
+perl understand=no | my $x = 1;\nprint "$x[0]";
+perl understand=no | my $x = 1;\nprint "$x{a}";
+perl understand=no | my $x = 1;\nprint "$x->[0]";
+perl understand=no | my $x = 1;\nprint "$x::y";
+perl understand=no | my $x = 1;\nprint "$x's";
+perl understand=no | my $x = 1;\nprint "${x}[0]";
+perl understand=no | my $x = 1;\nprint "${ x }";
+perl understand=no | my $x = 1;\nprint "${\\ $x}";
+perl understand=no | my @a;\nprint "@{[ 1 ]}";
+perl understand=no | print "a@b.com";
+perl understand=no | print "cost $";
+perl understand=no | print "$$";
+perl understand=no | print "\\x41";
+perl understand=no | print "\\U a";
+perl understand=no | print "\\01";
+perl understand=no | print "a\\\nb";
+perl understand=no | print "@{[ system 'id' ]}";
+# What reads a `/`, a `<` or a `{` by context.
+perl understand=no | print /a/;
+perl understand=no | print 1 // 2;
+perl understand=no | print 'a' / 2;
+perl understand=no | my @a;\nprint $a[0] / 2;
+perl understand=no | print time / 2;
+perl understand=no | print <STDIN>;
+perl understand=no | print <>;
+perl understand=no | print <<EOF;\nx\nEOF
+perl understand=no | print 1 << 2;
+perl understand=no | print {STDERR} 1;
+perl understand=no | print {1} 1;
+perl understand=no | print [1];
+perl understand=no | print {a => 1};
+perl understand=no | { print 1 }
+perl understand=no | print $x -1;
+perl understand=no | my $x = 1;\nprint $x -1;
+# The same scalar and white space before a `/`, `?`, `<`, `%` or `*` with no
+# white space after it: Perl may read a pattern, a glob or a hash there, and
+# what the reader takes for a string after it for code.
+perl understand=no | my $x = 1;\nprint $x /2 . "/; print STDERR 1; print ";
+perl understand=no | my $x = 1;\nprint $x /2;
+perl understand=no | my $x = 1;\nprint $x <2;
+perl understand=no | my $x = 1;\nprint $x %2;
+perl understand=no | my $x = 1;\nprint $x *2;
+perl understand=no | my $x = 1;\nprint $x ?2:1;
+perl understand=yes acts="" | my $x = 1;\nprint $x / 2;
+perl understand=yes acts="" | my $x = 1;\nprint $x/2;
+perl understand=no | my $x = 1;\nprint $x "a";
+perl understand=no | my $x = 1;\nprint $x <<2;
+# Quote-like operators, patterns, matches.
+perl understand=no | print q(a);
+perl understand=no | print qq(a);
+perl understand=no | print qw(a b);
+perl understand=no | print qx(id);
+perl understand=no | print `id`;
+perl understand=no | print m/a/;
+perl understand=no | my $x = 'a';\n$x =~ s/a/b/;
+perl understand=no | my $x = 'a';\n$x =~ tr/a/b/;
+perl understand=no | my $x = 'a';\nprint $x =~ /a/;
+perl understand=no | my $x = 'a';\nprint $x !~ /a/;
+perl understand=no | print y/a/b/;
+perl understand=no | print split(/,/, 'a,b');
+perl understand=no | print q => 1;
+perl understand=no | my %h;\nprint $h{s};
+perl understand=no | my %h;\nprint $h{q};
+# Calls and words off the list, and the forms of those on it.
+perl understand=no | system('ls');
+perl understand=no | exec 'ls';
+perl understand=no | unlink 'x';
+perl understand=no | open(F, '>x');
+perl understand=no | open(my $f, '<', 'x');
+perl understand=no | print $fh 'x';
+perl understand=no | print FH 'x';
+perl understand=no | print STDERR;
+perl understand=no | print STDERR, 1;
+perl understand=no | print STDIN 1;
+perl understand=no | print;
+perl understand=no | print();
+perl understand=no | print foo;
+perl understand=no | print foo => 1;
+perl understand=no | print 'a' x $n;
+perl understand=no | print 'a' x 'b';
+perl understand=no | print 3x4;
+perl understand=no | print 1 . 2 . .5;
+perl understand=no | print 1..2;
+perl understand=no | print 1.;
+perl understand=no | print 1.5.2;
+perl understand=no | print 0x1f;
+perl understand=no | print 1_000;
+perl understand=no | print 09;
+perl understand=no | print 010;
+perl understand=no | print 1eq 2;
+perl understand=no | print -e 'x';
+perl understand=no | print -f $x;
+perl understand=no | print -foo;
+perl understand=no | print - -1;
+perl understand=no | print --1;
+perl understand=no | my $x = 1;\n$x++;
+perl understand=no | my $x = 1;\n++$x;
+perl understand=no | my $x = 1;\n$x //= 2;
+perl understand=no | print 1 ^ 2;
+perl understand=no | print 1 | 2;
+perl understand=no | print 1 & 2;
+perl understand=no | print ~1;
+perl understand=no | print 1 xor 2;
+perl understand=no | print not 1;
+perl understand=no | print 1 ? 2;
+perl understand=no | print \\1;
+perl understand=no | print &f;
+perl understand=no | print *STDOUT;
+perl understand=no | print $$x;
+perl understand=no | print ${x};
+perl understand=no | print $#a;
+perl understand=no | print $x->[0];
+perl understand=no | print Foo::bar();
+perl understand=no | print Foo->bar;
+perl understand=no | print CORE::print 1;
+perl understand=no | print'x';
+perl understand=no | print::x;
+perl understand=no | print(1)->x;
+perl understand=no | my @a;\nmy @b = sort { $a <=> $b } @a;
+perl understand=no | my @a;\nsort(sub { 1 }, @a);
+perl understand=no | my @a;\nprint sort keys @a;
+perl understand=no | my @a;\nprint sort(1, 2);
+perl understand=no | my @a;\npush $a, 1;
+perl understand=no | push @a, 1;
+perl understand=no | my @a;\nmy $x = 1;\npush $x, 1;
+perl understand=no | print shift;
+perl understand=no | print pop;
+perl understand=no | print shift @ARGV;
+perl understand=no | my %h;\nprint keys $h{a};
+perl understand=no | my %h;\nprint keys %g;
+perl understand=no | my %h;\ndelete $h;
+perl understand=no | my %h;\ndelete $h{a}{b};
+perl understand=no | my %h;\nprint exists $g{a};
+perl understand=no | my @a;\nprint @a[0, 1];
+perl understand=no | my %h;\nprint @h{'a', 'b'};
+perl understand=no | my %h;\nprint %h{'a'};
+perl understand=no | my @a;\nprint $a [0];
+perl understand=no | my @a;\nprint @a{0};
+# Loops, subs, packages, blocks, imports, jumps, labels.
+perl understand=no | for my $i (1, 2) { print $i }
+perl understand=no | foreach (1, 2) { print }
+perl understand=no | while (0) { print 1 }
+perl understand=no | until (1) { print 1 }
+perl understand=no | print 1 for 1, 2;
+perl understand=no | print 1 while 0;
+perl understand=no | print 1 until 1;
+perl understand=no | print 1 foreach 1;
+perl understand=no | sub f { 1 }
+perl understand=no | my $f = sub { 1 };
+perl understand=no | package Foo;
+perl understand=no | BEGIN { print 1 }
+perl understand=no | END { print 1 }
+perl understand=no | use strict;
+perl understand=no | no strict;
+perl understand=no | require 'x.pl';
+perl understand=no | do 'x.pl';
+perl understand=no | do { 1 };
+perl understand=no | eval '1';
+perl understand=no | eval { 1 };
+perl understand=no | return 1;
+perl understand=no | goto END;
+perl understand=no | FOO: print 1;
+perl understand=no | die 'x';
+perl understand=no | exit 0;
+perl understand=no | print 1; exit;
+perl understand=no | format STDOUT =\nx\n.
+perl understand=no | if (1) { print 1 } else if (2) { print 2 }
+perl understand=no | if (1) print 1;
+perl understand=no | if () { print 1 }
+perl understand=no | if (1) { print 1
+perl understand=no | print 1 }
+perl understand=no | unless (1) { print 1 } elsif (2) { print 2 } else
+perl understand=no | else { print 1 }
+perl understand=no | elsif (1) { print 1 }
+perl understand=no | print 1 if;
+perl understand=no | print 1 if 1 if 2;
+perl understand=no | my;
+perl understand=no | my $x my $y;
+perl understand=no | my $x : shared;
+perl understand=no | my ($x $y);
+perl understand=no | my ($x, 1);
+perl understand=no | my $x = ;
+perl understand=no | my 1;
+perl understand=no | my => 1;

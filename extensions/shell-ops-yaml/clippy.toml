@@ -1,0 +1,10 @@
+# Extension crate intentionally loads YAML rule files from disk; keep its own
+# clippy.toml so it does not inherit the core guards' zero-I/O disallowed-methods.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+# Match the root complexity limits while allowing file-based rule loading.
+too-many-lines-threshold = 100
+cognitive-complexity-threshold = 25
+too-many-arguments-threshold = 6

@@ -1,0 +1,33 @@
+# Modified for Shellscope from milo-guards. See NOTICE.
+[package]
+name = "shellscope-shell"
+description = "Static filesystem operation analyzer for POSIX shell, PowerShell, and cmd command lines."
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories.workspace = true
+rust-version.workspace = true
+# The case files are the tests' input, read at test time from the
+# repository; a published crate does not carry them.
+exclude = ["tests/cases/"]
+
+[lints]
+workspace = true
+
+[features]
+default = ["inline", "ruby", "perl"]
+inline = ["dep:shellscope-code"]
+ruby = ["inline", "shellscope-code/ruby"]
+perl = ["inline", "shellscope-code/perl"]
+
+[dependencies]
+shellscope-core.workspace = true
+shellscope-code = { workspace = true, optional = true }
+tree-sitter.workspace = true
+tree-sitter-bash.workspace = true
+tree-sitter-powershell.workspace = true
+tree-sitter-batch.workspace = true

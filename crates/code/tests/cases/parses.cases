@@ -1,0 +1,288 @@
+# Modified for Shellscope from milo-guards. See NOTICE.
+# Which code parses whole (`parses`): its grammar reads it with no error, as
+# `read` reads it. Code that does not parse is still read for what it does;
+# a caller asks this to tell it from code it parses but does not follow.
+
+# Code that parses, whatever it does.
+python parses=yes | print(1)
+python parses=yes | import shutil\nshutil.rmtree('/home/me')
+python parses=yes | exec(input())
+python parses=yes |
+python parses=yes | # only a comment
+python parses=yes | x = 1\r\nprint(x)
+javascript parses=yes | console.log(1)
+javascript parses=yes | require('fs').rmSync('/home/me', {recursive: true})
+javascript parses=yes |
+javascript parses=yes | #!/usr/bin/env node\nconsole.log(1)
+javascript parses=yes | eval(process.argv[1])
+# The grammar reads an empty block, which Python refuses: such code parses,
+# and `understand` says it is not understood.
+python parses=yes | if 1:
+
+# Code that does not parse.
+python parses=no | print(
+python parses=no | import shutil; shutil.rmtree('/home/me'); if 1:
+python parses=no | def f(:\n    pass
+javascript parses=no | if (
+javascript parses=no | console.log(1
+javascript parses=no | function f( {}
+javascript parses=no | require('fs').rmSync('/home/me'); }
+
+# Code the reader stops on, past the work its grammar may do for it (see
+# `tests/parse_budget.rs`), is not code that parses, nor code read. Python
+# with stars where Python allows none (here `+*a`, which tree-sitter reads
+# two ways at once) is refused before it is parsed: code that does not parse.
+# Code with an error does not parse, and is not code it stops on: the reader
+# is stopped where the recovery from the error starts, with the budget left,
+# even where the recovery would go round with no end.
+python parses=no stops=no | +*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a+*a
+javascript parses=no stops=no | c(.c(''.(X%'''"';c(=
+javascript parses=no stops=no | x;\nc(.c(''.(X%'''"';c(=
+javascript parses=no stops=no | if (
+python parses=no stops=no | print(
+javascript parses=yes stops=no | console.log(1); console.log(2)
+python parses=yes stops=no | print(1)
+
+# Ruby that parses, and that does not: an error, a literal left open, a
+# heredoc whose word the grammar's scanner cannot hold, or one it would
+# abort on (a word longer than it holds).
+ruby parses=yes | puts 1
+ruby parses=yes | FileUtils.rm_rf('/home/me')
+ruby parses=yes |
+ruby parses=yes | x = <<~A\n  #{y}\nA\nputs x
+ruby parses=no | def f(
+ruby parses=no | puts "x
+ruby parses=no stops=yes | x = <<"É"\nfoo\nÉ
+ruby parses=no stops=yes | x = <<AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+ruby parses=yes stops=no | x = <<AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+
+# Perl that parses, and that does not: an error, a quote left open, a
+# heredoc whose word the grammar's scanner cannot hold, or a space past ASCII
+# where its scanner asks the host's C library whether a character is one. The
+# reader parses Perl and does not read it yet (`acts.cases`).
+perl parses=yes | print 1
+perl parses=yes | print "hi\n";
+perl parses=yes | unlink('/home/me/x');
+perl parses=yes |
+perl parses=yes | # only a comment
+perl parses=yes | my $x = 1;\nprint $x + 1;
+perl parses=yes | $x =~ s/a/b/g;\nprint q(a (b) c), qq{$x};
+perl parses=yes | my @a = qw(a b c);\nprint "@a[0]";
+perl parses=yes | print <<EOF;\nhello $x\nEOF
+perl parses=yes | print <<~"EOF";\n  hello\n  EOF
+perl parses=yes | print "a" . 'b' . `ls`;
+perl parses=yes | print "@{[ 1 + 1 ]}";
+perl parses=yes | $x = tr/a-z/A-Z/;\n$y = y/a/b/;
+perl parses=yes | print while <>;
+perl parses=yes | =pod\n\nsome (docs\n\n=cut\nprint 1;
+perl parses=yes | print 1;\n__END__\nanything ((( here
+perl parses=yes | print "caf\u{e9}"
+# The grammar closes a parenthesis left open at the end of the code with a
+# token of its own and reports no error, where Perl has a syntax error: such
+# code parses.
+perl parses=no | print (
+perl parses=no | print "x
+perl parses=no | my $x = ;
+perl parses=no | if (1) {
+perl parses=no | print q(a
+# A quote with no closer, a pod with no end and a heredoc with no end are
+# read as the grammar reads them, and parse or not as it says.
+perl parses=no stops=no | s/a/b
+perl parses=no stops=yes | print <<ABCDEFGHI;\nx\nABCDEFGHI
+perl parses=yes stops=no | print <<ABCDEFGH;\nx\nABCDEFGH
+perl parses=no stops=yes | print <<"ABCDEFGHI";\nx\nABCDEFGHI
+perl parses=no stops=yes | print "a@\u{a0}b";
+perl parses=no stops=yes | print "a\u{3000}b";
+perl parses=no stops=yes | print 1;\u{2028}print 2;
+perl parses=yes stops=no | print "a@ b";
+
+# JavaScript's scanner asks the host's C library whether a character past
+# ASCII is a space, a letter or a digit, and the libraries disagree, so code
+# that holds one where the scanner may ask is not read, on every host. Inside
+# a string, a template's text, a regular expression or a comment it is text.
+javascript parses=no | x\u{3000}= 1
+javascript parses=no | a;\u{a0}b
+javascript parses=yes | const caf\u{e9} = 1
+javascript parses=yes | let \u{540d}\u{524d} = 2
+javascript parses=yes | const x = \u{1f389}.length
+javascript parses=no | a\u{2028}b
+javascript parses=yes | \u{feff}console.log(1)
+javascript parses=yes | \u{feff}const x = 1\nconsole.log(x)
+javascript parses=yes | \u{feff}// a comment\nconsole.log(1)
+javascript parses=yes | \u{feff}"use strict";\nconsole.log(1)
+javascript parses=yes | \u{feff}#!/usr/bin/env node\nconsole.log(1)
+javascript parses=no | \u{feff}<!-- a\nconsole.log(1)
+javascript parses=no | \u{feff}-->a\nconsole.log(1)
+javascript parses=no | \u{feff} <!-- a\nconsole.log(1)
+javascript parses=no | \u{feff}\u{3000}console.log(1)
+javascript parses=no | \u{feff}\u{feff}console.log(1)
+javascript parses=no | console.log(1)\u{feff}
+javascript parses=no | console.log(`${x\u{3000}}`)
+javascript parses=no | f(a) / b; 'a\u{3000}'
+javascript parses=yes | console.log('caf\u{e9}\u{3000}')
+javascript parses=yes | console.log("\u{2028}")
+javascript parses=yes | console.log(`caf\u{e9} ${1}`)
+javascript parses=yes | x = /caf\u{e9}\u{3000}/.test(y)
+javascript parses=yes | console.log(1) // caf\u{e9}\u{3000}
+javascript parses=yes | /* \u{a0} */ console.log(1)
+javascript parses=yes | #!/usr/bin/env caf\u{e9}\nconsole.log(1)
+python parses=yes | caf\u{e9} = 1
+# Where the scanner asks of a letter or a digit it is the lookahead of an
+# automatic semicolon (a line that starts with a `.` or with `in` or
+# `instanceof`) and what follows a `?.`; a name past ASCII after a dot, a
+# spread or `in` anywhere else is read as its ASCII twin is.
+javascript parses=yes | this.\u{e9}tat = 1
+javascript parses=yes | console.log(Math.\u{3c0})
+javascript parses=yes | const \u{e9}l\u{e9}ments = [1]; console.log([...\u{e9}l\u{e9}ments].length)
+javascript parses=yes | x = in\u{e9}l\u{e9}gant
+javascript parses=yes | const o = {...donn\u{e9}es}
+javascript parses=no | a\n.\u{663}
+javascript parses=no | a?.\u{e9}b
+javascript parses=no | a\n  /* c */ .\u{e9}
+javascript parses=no | a\nin\u{e9}x
+javascript parses=no | a\ninstanceof\u{e9}
+# A string, a template and a regular expression end where the grammar ends
+# them: a backslash and a carriage return and a line feed is one escape, and a
+# regular expression ends at a line feed and no other line break.
+javascript parses=no | x = "a\\\r\n`"\neval\n\u{3000}("1")
+javascript parses=no | x = 'a\\\r\n`'\neval\n\u{3000}("1")
+javascript parses=no | x = /a\r`/\neval\n\u{3000}("1")
+javascript parses=no | x = /a\u{2028}`/\neval\n\u{3000}("1")
+javascript parses=no | x = /a\u{2029}`/\neval\n\u{3000}("1")
+javascript parses=yes | x = "a\\\r\n\u{3000}"
+# A tag named past ASCII is JSX, as one named in ASCII is, and a hashbang is
+# one after the white space and comments that start the code.
+javascript parses=no | x = <\u{e9}>`</\u{e9}>\neval\n\u{3000}("1")
+javascript parses=no | x = <a>`</a>\neval\n\u{3000}("1")
+javascript parses=no | #!`\n\u{3000}x
+javascript parses=no | \u{3000}#!`\n\u{3000}x
+# A character past U+FFFF whose low 16 bits are an ASCII white space.
+javascript parses=no | x\u{10020}= 1
+javascript parses=no | x\u{10009}= 1
+javascript parses=yes | x\u{10041}= 1
+
+# Ruby's scanner asks the host's C library whether a character past ASCII is a
+# space (after a `\`, a `&`, a `*`, and in the words of a `%w`, `%W`, `%i` or
+# `%I`), a digit (after a `-`), a letter (after a `<<` heredoc start, after
+# the flags of a regular expression, after `#$`, `#$-`, `#@` and `#@@` in a
+# literal that reads `#{…}`, and in a name that ends at a `:` or a `!`), and
+# the libraries disagree, so code that holds one there is not read, on every
+# host. Anywhere else it is text, or a name read as its ASCII twin is.
+ruby parses=no | x = %w[a\u{3000}b]
+ruby parses=no | x = %W[a b\u{a0}c #{1}]
+ruby parses=no | x = %i[a\u{2028}b]
+ruby parses=no | x = %I(a\u{10020}b)
+ruby parses=yes | x = %w[caf\u{e9} \u{65e5}\u{672c}] # \u{3000}
+ruby parses=yes | x = %q(a\u{3000}b) + 'c\u{a0}'
+ruby parses=no | x = /a/\u{e9}
+ruby parses=no | x = /a/im\u{e9}
+ruby parses=no | x = %r{a}\u{663}
+ruby parses=yes | x = /caf\u{e9}\u{3000}/i
+ruby parses=yes | x = /a/i; caf\u{e9}
+ruby parses=no | puts "#$\u{e9}"
+ruby parses=no | puts "#$-\u{e9}"
+ruby parses=no | puts "#@\u{e9}"
+ruby parses=no | puts "#@@\u{e9}"
+ruby parses=no | puts `echo #$\u{e9}`
+ruby parses=no | puts %Q(#@\u{e9})
+ruby parses=no | puts :"#$\u{e9}"
+ruby parses=no | x = <<A\n#@\u{e9}\nA\nputs x
+ruby parses=yes | puts "#$x caf\u{e9}"
+ruby parses=yes | puts "#@x \u{3000}"
+ruby parses=yes | puts '#$\u{e9}'
+ruby parses=yes | puts %q(#@\u{e9})
+ruby parses=yes | puts "#{x}\u{e9}"
+ruby parses=yes | puts "#\u{e9}"
+ruby parses=no | f(*\u{3000}a)
+ruby parses=no | f(&\u{a0}b)
+ruby parses=no | f(**\u{3000}h)
+ruby parses=yes | f(*caf\u{e9}, &bl\u{f6}ck)
+ruby parses=no | x = -\u{e9}
+ruby parses=no | x = 1 + \\\u{3000}\n2
+ruby parses=no | x = 1 + \\\r\u{3000}2
+ruby parses=yes | x = a - caf\u{e9}
+ruby parses=no | h = {caf\u{e9}: 1}
+ruby parses=no | h = f(\u{e9}: 1)
+ruby parses=no | caf\u{e9}!
+ruby parses=yes | h = {caf\u{e9} => 1}
+ruby parses=yes | caf\u{e9} = 1; puts caf\u{e9}
+ruby parses=yes | puts caf\u{e9}?
+ruby parses=yes | x = Caf\u{e9}::BAR
+ruby parses=yes | puts :caf\u{e9}
+ruby parses=yes | puts({"caf\u{e9}": 1})
+ruby parses=yes | puts "caf\u{e9}" if x
+ruby parses=yes | puts 'x' # caf\u{e9} \u{3000}
+ruby parses=yes | =begin\ncaf\u{e9} \u{3000}\n=end\nputs 1
+ruby parses=yes | x = <<~A\n  caf\u{e9}\u{3000}\nA\nputs x
+ruby parses=yes | puts 1\n__END__\ncaf\u{e9}\u{3000}
+# Where the reader cannot tell what the text is, every character past ASCII
+# counts.
+ruby parses=no | x ?"a" : "\u{e9}"
+# A `:` right after a value may be a conditional's colon (`a ? b :c`) or a
+# string key's (`{"a":c}`), which the grammar reads, and what follows is code;
+# a `%` literal ends at its delimiter before an escape or a field starts; and
+# a short interpolation in a heredoc's body does not make the rest of the code
+# unsure.
+ruby parses=no | y = 1 ? 2 :\u{e9}!
+ruby parses=no | x = a ? b :c\u{e9}!
+ruby parses=no | x = a ? b :%w[a\u{3000}b]
+ruby parses=no | puts(a ? b :/a/\u{e9})
+ruby parses=no | x = a ? b :-\u{10031}
+ruby parses=no | x = {"a":-\u{10031}}
+ruby parses=no | x = {"a":\u{e9}!}
+ruby parses=no | x = a ? b :%q("); y = %w[a\u{3000}b]
+ruby parses=yes | x = a ? :b : "caf\u{e9}"
+ruby parses=yes | puts x ? :yes : :no # \u{e9}
+ruby parses=yes | x = a ? b : c\nputs :c, "caf\u{e9}"
+ruby parses=no | x = %q\\a\\ + 1; y = %w[a\u{3000}b]
+ruby parses=no | x = %x\\a\\ + 1; y = %w[a\u{3000}b]
+ruby parses=no | x = %r\\a\\\u{e9}
+ruby parses=no | foo %#a#{ }\ny = %w[a\u{3000}b]
+ruby parses=no | foo %Q#a#{ }\ny = /a/\u{e9}
+ruby parses=yes | x = %q\\a\\ + "caf\u{e9}"
+ruby parses=no | f(\n__END__\n)\ny = %w[a\u{3000}b]
+ruby parses=no | x = [1,\n__END__\n]; y = %w[a\u{3000}b]
+ruby parses=no | x = "#{\n__END__\n}"\ny = %w[a\u{3000}b]
+ruby parses=yes | puts 1\n__END__\ncaf\u{e9} %w[a\u{3000}b]
+ruby parses=no | x = $a\u{e9}!
+ruby parses=yes | x = $a\u{e9}
+ruby parses=yes | x = <<A\nHi #@name, caf\u{e9}\nA\n
+ruby parses=yes | x = <<A\nHi #@name\nA\nputs "caf\u{e9}"
+ruby parses=no | x = <<A\nHi #@name caf\u{e9} A\nA\n
+ruby parses=no | x = %w[a\u{1c}b]
+ruby parses=no | x = %w[a\u{1f}b]
+ruby parses=no | x = %w[a\u{1001c}b]
+ruby parses=yes | x = %w[a\u{1b}b]
+ruby parses=no | x = foo.`%w[a\u{3000}b]
+ruby parses=no | x = $a%w[a\u{3000}b]
+ruby parses=no | x = a ? b : c /%w[a\u{3000}b]
+ruby parses=no | x = a ? b : c <<A\n%w[a\u{3000}b]
+javascript parses=no | x\u{1c}= 1
+javascript parses=no | f(a) / b; '\u{1f}'
+javascript parses=yes | x = '\u{1c}' // \u{1d}
+# A string key's colon, or one after a value, is an operator, and no symbol
+# starts: `{"name":"José"}` is read as it was; the grammar reads a lone
+# carriage return in a heredoc as a line end, an `__END__` after a line that
+# goes on is no end, and the controls U+001C to U+001F count where the scan is
+# unsure too.
+ruby parses=yes | h = {"name":"Jos\u{e9}"}
+ruby parses=yes | h = {"a":1, "b":2}\nputs "caf\u{e9}"
+ruby parses=yes | puts({"a":[1, 2], "b":"\u{e9}"})
+ruby parses=no | x = a ? (b) :%w[a\u{3000}b]
+ruby parses=no | x = a ? "s" :%w[a\u{3000}b]
+ruby parses=no | x = a ? :b :\u{e9}!
+ruby parses=no | x = a ? b :%w[a\u{1c}b]
+ruby parses=no | x = <<A\nfoo\rA\nputs %w[a\u{3000}b]
+ruby parses=no | x = <<A\n"\rA\nputs %w[a\u{3000}b]
+ruby parses=no | x = <<~A\n  x\r  A\nputs %w[a\u{3000}b]
+ruby parses=no | x = <<A\rfoo\rA\nputs %w[a\u{3000}b]
+ruby parses=yes | x = <<A\r\nfoo caf\u{e9}\r\nA\r\nputs "caf\u{e9}"
+ruby parses=no | foo.\n__END__\ny = %w[a\u{3000}b]
+ruby parses=no | x = 1 +\n__END__\ny = %w[a\u{3000}b]
+ruby parses=no | x =\n__END__\ny = %w[a\u{3000}b]
+ruby parses=no | x = a &&\n__END__\ny = %w[a\u{3000}b]
+ruby parses=no | x = a ? b :\n__END__\ny = %w[a\u{3000}b]
+ruby parses=no | x = y if\n__END__\ny = %w[a\u{3000}b]
+ruby parses=no | foo &\n__END__\ny = %w[a\u{3000}b]
+ruby parses=yes | puts 1\n\n__END__\ncaf\u{e9} %w[a\u{3000}b]
+ruby parses=yes | puts 1 # c\n# d\n__END__\ncaf\u{e9} %w[a\u{3000}b]

@@ -1,0 +1,27 @@
+# The layout every editor keeps here. rustfmt formats the Rust (`just
+# format`); this covers the rest: the case files, Markdown, TOML, YAML and
+# the justfile. Line endings are LF on every system (.gitattributes).
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml}]
+indent_size = 2
+
+[justfile]
+indent_size = 4
+
+# A case line is the line exactly as written: trailing blanks may be part of
+# it, so an editor must not strip them.
+[*.cases]
+trim_trailing_whitespace = false
+
+# Two trailing spaces are a line break in Markdown.
+[*.md]
+trim_trailing_whitespace = false

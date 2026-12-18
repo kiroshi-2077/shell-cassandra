@@ -1,0 +1,325 @@
+version: 1
+
+rules:
+  # --- Formatters & Linters ---
+  - id: js.prettier.write
+    mode: fallback
+    match:
+      commands: ["prettier"]
+      any_flag: ["-w", "--write"]
+    options:
+      valued_long:
+        - "--config"
+        - "--ignore-path"
+        - "--parser"
+        - "--tab-width"
+        - "--print-width"
+        - "--stdin-filepath"
+        - "--plugin"
+        - "--trailing-comma"
+        - "--arrow-parens"
+        - "--log-level"
+        - "--cache-location"
+        - "--cache-strategy"
+        - "--config-precedence"
+        - "--range-start"
+        - "--range-end"
+        - "--cursor-offset"
+        - "--quote-props"
+        - "--prose-wrap"
+        - "--html-whitespace-sensitivity"
+        - "--embedded-language-formatting"
+        - "--end-of-line"
+        - "--object-wrap"
+    ops:
+      - kind: write
+        extract:
+          type: positional
+        recursive: true
+
+  - id: js.prettier.check
+    mode: fallback
+    match:
+      commands: ["prettier"]
+      none_flag: ["-w", "--write"]
+    options:
+      valued_long:
+        - "--config"
+        - "--ignore-path"
+        - "--parser"
+        - "--tab-width"
+        - "--print-width"
+        - "--stdin-filepath"
+        - "--plugin"
+        - "--trailing-comma"
+        - "--arrow-parens"
+        - "--log-level"
+        - "--cache-location"
+        - "--cache-strategy"
+        - "--config-precedence"
+        - "--range-start"
+        - "--range-end"
+        - "--cursor-offset"
+        - "--quote-props"
+        - "--prose-wrap"
+        - "--html-whitespace-sensitivity"
+        - "--embedded-language-formatting"
+        - "--end-of-line"
+        - "--object-wrap"
+    ops:
+      - kind: read
+        extract:
+          type: positional
+        recursive: true
+
+  - id: go.gofmt.write
+    mode: fallback
+    match:
+      commands: ["gofmt"]
+      any_flag: ["-w"]
+    options:
+      valued_short: "r"
+    ops:
+      - kind: write
+        extract:
+          type: positional
+        recursive: true
+
+  - id: go.gofmt.read
+    mode: fallback
+    match:
+      commands: ["gofmt"]
+      none_flag: ["-w"]
+    options:
+      valued_short: "r"
+    ops:
+      - kind: read
+        extract:
+          type: positional
+        recursive: true
+
+  - id: py.ruff.fix
+    mode: fallback
+    match:
+      commands: ["ruff"]
+      subcommands: ["check", "format"]
+      any_flag: ["--fix", "--unsafe-fixes"]
+    options:
+      valued_short: "c"
+      valued_long:
+        ["--config", "--select", "--ignore", "--exclude", "--target-version", "--line-length", "--output-format", "--output-file", "--color"]
+    ops:
+      - kind: write
+        extract:
+          type: positional
+          skip: 1
+        recursive: true
+      - kind: write
+        extract:
+          type: flag_value
+          short: ["o"]
+          long: ["--output-file"]
+
+  - id: py.ruff.format
+    mode: fallback
+    match:
+      commands: ["ruff"]
+      subcommands: ["format"]
+      none_flag: ["--check", "--diff"]
+    options:
+      valued_short: "c"
+      valued_long:
+        ["--config", "--exclude", "--target-version", "--line-length", "--output-format", "--color"]
+    ops:
+      - kind: write
+        extract:
+          type: positional
+          skip: 1
+        recursive: true
+
+  - id: py.ruff.format_check
+    mode: fallback
+    match:
+      commands: ["ruff"]
+      subcommands: ["format"]
+      any_flag: ["--check", "--diff"]
+    options:
+      valued_short: "c"
+      valued_long:
+        ["--config", "--exclude", "--target-version", "--line-length", "--output-format", "--color"]
+    ops:
+      - kind: read
+        extract:
+          type: positional
+          skip: 1
+        recursive: true
+
+  - id: py.ruff.check
+    mode: fallback
+    match:
+      commands: ["ruff"]
+      subcommands: ["check"]
+      none_flag: ["--fix", "--unsafe-fixes"]
+    options:
+      valued_short: "c"
+      valued_long:
+        ["--config", "--select", "--ignore", "--exclude", "--target-version", "--line-length", "--output-format", "--output-file", "--color"]
+    ops:
+      - kind: read
+        extract:
+          type: positional
+          skip: 1
+        recursive: true
+      - kind: write
+        extract:
+          type: flag_value
+          short: ["o"]
+          long: ["--output-file"]
+
+  # --- C / C++ Compilers ---
+  - id: cc.compiler
+    mode: fallback
+    match:
+      commands: ["clang", "clang++", "gcc", "g++", "cc", "c++"]
+    options:
+      valued_short: "ILDUxu"
+      valued_long: ["-target", "--target", "--sysroot", "-isystem", "-MT", "-MQ", "-include"]
+    ops:
+      - kind: write
+        extract:
+          type: flag_value
+          short: ["o"]
+          long: ["--output"]
+      - kind: write
+        extract:
+          type: flag_value
+          long: ["-MF"]
+      - kind: read
+        extract:
+          type: positional
+          filter_glob: ["*.c", "*.cc", "*.cpp", "*.cxx", "*.h", "*.hpp", "*.m", "*.mm", "*.s", "*.S", "*.o", "*.a"]
+
+  # --- Media & Conversion ---
+  - id: media.ffmpeg
+    mode: fallback
+    match:
+      commands: ["ffmpeg"]
+    options:
+      valued_short: "fcrst"
+      valued_long:
+        - "-c:v"
+        - "-c:a"
+        - "-vf"
+        - "-af"
+        - "-b:v"
+        - "-b:a"
+        - "-pix_fmt"
+        - "-preset"
+        - "-map"
+        - "-ss"
+        - "-to"
+        - "-loglevel"
+    ops:
+      - kind: read
+        extract:
+          type: flag_value
+          short: ["i"]
+      - kind: write
+        extract:
+          type: last_positional
+
+  # --- Package Managers (Fixed Manifest Conventions) ---
+  - id: pkg.npm.install
+    mode: fallback
+    match:
+      commands: ["npm"]
+      subcommands: ["install", "i", "ci"]
+    ops:
+      - kind: read
+        extract:
+          type: fixed
+          paths: ["package.json", "package-lock.json"]
+      - kind: write
+        extract:
+          type: fixed
+          paths: ["package-lock.json", "node_modules"]
+        recursive: true
+        certainty: possible
+
+  # --- macOS Extended Attributes (xattr) ---
+  - id: macos.xattr.write
+    mode: fallback
+    match:
+      commands: ["xattr"]
+      shells: ["posix"]
+      any_flag: ["-w"]
+    ops:
+      - kind: write
+        extract:
+          type: positional
+          skip: 2
+        recursive:
+          if_any_flag: ["-r"]
+
+  - id: macos.xattr.delete
+    mode: fallback
+    match:
+      commands: ["xattr"]
+      shells: ["posix"]
+      any_flag: ["-d"]
+    ops:
+      - kind: write
+        extract:
+          type: positional
+          skip: 1
+        recursive:
+          if_any_flag: ["-r"]
+
+  - id: macos.xattr.clear
+    mode: fallback
+    match:
+      commands: ["xattr"]
+      shells: ["posix"]
+      any_flag: ["-c"]
+    ops:
+      - kind: write
+        extract:
+          type: positional
+        recursive:
+          if_any_flag: ["-r"]
+
+  - id: macos.xattr.print
+    mode: fallback
+    match:
+      commands: ["xattr"]
+      shells: ["posix"]
+      any_flag: ["-p"]
+    ops:
+      - kind: list_or_stat
+        extract:
+          type: positional
+          skip: 1
+        recursive:
+          if_any_flag: ["-r"]
+
+  - id: macos.xattr.list
+    mode: fallback
+    match:
+      commands: ["xattr"]
+      shells: ["posix"]
+      none_flag: ["-w", "-d", "-c", "-p"]
+    ops:
+      - kind: list_or_stat
+        extract:
+          type: positional
+        recursive:
+          if_any_flag: ["-r"]
+
+  # --- Explicit Opaque Build Tools ---
+  - id: build.opaque
+    mode: fallback
+    match:
+      commands: ["cargo", "make", "cmake", "ninja", "gradle", "mvn", "bazel", "msbuild"]
+    ops:
+      - kind: opaque
+        reason: "build tool executes project-defined build graph with arbitrary file I/O"
