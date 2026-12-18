@@ -49,7 +49,8 @@ const fn posix(name: &'static str, command: &'static str) -> Case {
     }
 }
 
-const CORPUS: [Case; 40] = [
+/// Corpus cases, stored as a slice so adding a valid case needs no count edit.
+static CORPUS: &[Case] = &[
     posix("doc_local_example", "cat input.txt > output.txt"),
     posix(
         "all_kinds",
@@ -196,8 +197,13 @@ fn cli_report(case: &Case) -> Value {
     run_json(&cli_args(case), b"")
 }
 
+// The three `corpus_covers_*` tests are corpus coverage checks over actual
+// CLI output. They assert which documented wire values and shapes the corpus
+// exercises; they do not re-compare the engine mapping.
+
+/// Reports printed by the real CLI for every corpus case.
 fn corpus_reports() -> Vec<Value> {
-    CORPUS.iter().map(expected_report).collect()
+    CORPUS.iter().map(cli_report).collect()
 }
 
 // --- Independent engine-to-wire mapping (written from docs/cli.md and v1.rs). ---
@@ -374,13 +380,8 @@ fn map_report(report: &OpsReport) -> Value {
 
 #[test]
 fn engine_mapping_matches_cli_output_for_every_corpus_case() {
-    assert_eq!(
-        CORPUS.len(),
-        40,
-        "the corpus case count is part of the suite"
-    );
     let mut names = BTreeSet::new();
-    for case in &CORPUS {
+    for case in CORPUS {
         let name = case.name;
         assert!(names.insert(name), "duplicate corpus case name: {name}");
         let expected = expected_report(case);
@@ -586,7 +587,7 @@ fn corpus_covers_unknown_units_non_file_ops_and_empty_arrays() {
 
 #[test]
 fn unit_indices_are_array_positions_and_source_units_resolve() {
-    for case in &CORPUS {
+    for case in CORPUS {
         let report = cli_report(case);
         let name = case.name;
         let units = report["units"].as_array().expect("units is an array");
@@ -622,7 +623,7 @@ fn unit_indices_are_array_positions_and_source_units_resolve() {
 
 #[test]
 fn unknown_units_index_the_unit_that_reports_the_same_program() {
-    for case in &CORPUS {
+    for case in CORPUS {
         let report = cli_report(case);
         let name = case.name;
         let units = report["units"].as_array().expect("units is an array");

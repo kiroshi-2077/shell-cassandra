@@ -135,7 +135,8 @@ pub(crate) struct Unit<'a> {
     pub other_dirs: Vec<Option<ArgView<'a>>>,
     /// Stripped wrappers in engine order.
     pub wrappers: &'a [String],
-    /// Pipeline position, null outside a pipeline.
+    /// Pipeline position, or null when the engine reports none. The key is
+    /// always present; some synthesized PowerShell units are null.
     pub stage: Option<PipelineStage>,
     /// Whether built-in rules recognized the file semantics.
     pub handled_by_builtin: bool,

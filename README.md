@@ -1,6 +1,6 @@
 # Shellscope
 
-[简体中文](README.zh-CN.md) · [Report format](docs/design/shell-operations.md) · [Contributing](CONTRIBUTING.md)
+[简体中文](README.zh-CN.md) · [CLI](docs/cli.md) · [Report format](docs/design/shell-operations.md) · [Contributing](CONTRIBUTING.md)
 
 Shellscope is a Rust library that predicts which files a shell command may
 read or change. Give it a command line, a shell dialect and a directory
@@ -17,19 +17,49 @@ From a working directory of `/work`, Shellscope reports both operations.
 This distinction lets a review UI show where data comes from and where it
 will land. Shellscope does not connect to the host or check file contents.
 
-## Try it locally
+## Quick start: Shellscope CLI
 
 Use [rustup](https://rustup.rs/) and a C compiler for the tree-sitter grammars.
-The repository pins Rust 1.99.1. Run this from the checkout in a POSIX shell.
+The repository pins Rust 1.99.1. Build the release binary from the checkout
+root in a POSIX shell and analyze a command:
 
 ```sh
-cargo run --locked -q -p shellscope-shell --example probe -- \
-  --shell posix --cwd /work --command "ssh build 'cat /srv/status' > status.txt"
+cargo build --release --locked -p shellscope-cli
+./target/release/shellscope analyze --shell posix --cwd /work \
+  --command 'cat input.txt > output.txt'
 ```
 
-The example prints the command and its report. The paths and host above
-can be fictional. Add `--verbose` after the `--` separator to see parsed
-commands. The other dialects are `--shell powershell` and `--shell cmd`.
+The single-quoted command reaches Shellscope as one literal argument, without
+outer-shell expansion. For stdin, use a quoted `printf` literal:
+
+```sh
+printf '%s' 'cat input.txt > output.txt' | \
+  ./target/release/shellscope analyze --shell posix --cwd /work --stdin
+```
+
+Both print the same compact JSON object; add `--pretty` to indent it. The
+[CLI v1 protocol](docs/cli.md) covers options, schema and
+[complete examples](docs/cli.md#complete-examples). Use `--command=-TEXT` when
+the command text begins with `-`; the attached form is required. From another
+program, pass an argument array directly. The other dialects are
+`--shell powershell` and `--shell cmd`.
+
+Exit status is 0 for a report, `--help` or `--version`, 2 for usage or input
+validation errors, and 1 for runtime I/O, encoding or conversion failures.
+Coverage does not change the status: `complete`, `partial` and `opaque` all
+exit 0. Check the status before reading stdout. Diagnostics go to stderr and
+omit caller-supplied values. Inputs and reports may still contain secrets from
+commands, operands, expressions, hostnames and nested scripts; prefer stdin for
+sensitive input to keep it out of argv.
+
+CLI v1 uses the built-in analyzer only and does not load YAML rules. YAML rules
+are library-only: pass the `shellscope-ops-yaml` registry to
+`shellscope-shell`'s `analyze_ops_with`. The `shellscope-cli` package version
+is 0.4.0 (`shellscope --version`), independent of the JSON `schema_version`
+(1). CLI v1 is a local developer preview; see the
+[CLI release notes](docs/cli-release-notes.md) for the tested platform and
+resource limits, and [analysis limits](docs/design/shell-operations.md#limitations)
+for engine behavior.
 
 ## Use from Rust
 
@@ -81,6 +111,7 @@ See [analysis limits](docs/design/shell-operations.md#limitations).
 
 | Crate | Purpose |
 | --- | --- |
+| [shellscope-cli](docs/cli.md) | Structured JSON CLI (`schema_version` 1) wrapping the built-in analyzer |
 | [shellscope-shell](crates/shell/README.md) | POSIX shell, PowerShell and cmd analysis, redirects, directory changes, selected Git reads and one SSH hop |
 | [shellscope-core](crates/core/README.md) | POSIX and Windows path handling and glob matching |
 | [shellscope-code](crates/code/README.md) | Inline Python, JavaScript, Ruby and Perl analysis |
@@ -96,6 +127,16 @@ implementation to `analyze_ops_with`. The YAML registry is one implementation.
 cargo test --workspace --all-features --locked
 cargo doc --workspace --all-features --no-deps --locked
 ```
+
+To inspect the engine directly, run the probe example from the checkout:
+
+```sh
+cargo run --locked -q -p shellscope-shell --example probe -- \
+  --shell posix --cwd /work --command "ssh build 'cat /srv/status' > status.txt"
+```
+
+Add `--verbose` after the `--` separator to see parsed commands. The paths
+and host can be fictional.
 
 See the [contribution guide](CONTRIBUTING.md) for additional checks and
 [security policy](SECURITY.md) for responsible reporting.

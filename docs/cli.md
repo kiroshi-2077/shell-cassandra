@@ -1,11 +1,10 @@
 # Shellscope CLI v1
 
-**Status.** Implemented. Argument parsing, context construction, input
-validation, static analysis, schema v1 conversion and UTF-8 output are covered
-by the unit tests in `crates/cli/src` and the black-box suites in
-`crates/cli/tests`. The examples below are compared with real output in those
-tests. [The handoff record](cli-handoff.md) preserves the original assignment
-and the completion notes.
+**Status.** Implemented as a local developer preview. Argument parsing, context
+construction, input validation, static analysis, schema v1 conversion and UTF-8
+output are covered by the unit tests in `crates/cli/src` and the black-box
+suites in `crates/cli/tests`. The examples below are compared with real output
+in those tests.
 
 ## Invoke the binary
 
@@ -52,6 +51,22 @@ Preserve leading and trailing whitespace, internal newlines and the final
 newline. Do not strip a BOM or split lines. Stop and reject as soon as byte
 65,537 arrives, even before EOF. OS argv limits may be lower. Syntax or
 internal analysis limits on accepted text are reported through coverage.
+
+## Resource bounds and preview status
+
+Version 1 is a local developer preview for trusted input. The 65,536-byte
+budget above limits command text only: `--cwd`, `--home` and `--workspace`
+values are not counted, and the report has no output-size or memory cap. Path
+context and SSH host names are repeated in every operation, so a small command
+can produce a report many times larger than its input. The CLI encodes the
+whole JSON object in memory before writing it.
+
+Do not pass untrusted input to v1 until a defined and enforced resource budget
+exists. Callers should apply process memory, CPU and wall-clock limits and
+bound report size while reading. See [report size and resource
+bounds](cli-resource-bounds.md) for measurements at 2,000 operations and
+isolation guidance; [preview release notes](cli-release-notes.md) list tested
+platforms and known limits.
 
 ## Process contract
 
@@ -116,7 +131,7 @@ Each unit has these fields.
 | `args`, `wrappers` | Array of argument objects and array of stripped wrapper strings. |
 | `dir` | Argument object? A JSON null means the executor's start directory, which can be unknown over SSH. |
 | `other_dirs` | Array of alternative directories, each with the same null convention. Keep null entries. |
-| `stage` | Object with one-based `pipeline` and zero-based `index`. POSIX and cmd report null outside pipelines; PowerShell reports a stage object for every statement, including a single command without `|`. |
+| `stage` | Object with one-based `pipeline` and zero-based `index`, or `null` when the engine reports no pipeline for that unit. The key is always present in every dialect. A PowerShell command without `|` may still carry a stage object, while some synthesized PowerShell units are `null`; do not infer the source text's pipeline syntax from this field. |
 | `handled_by_builtin` | Boolean indicating built-in recognition of file semantics. |
 
 ### Compatibility

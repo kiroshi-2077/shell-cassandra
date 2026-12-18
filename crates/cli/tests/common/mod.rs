@@ -1,7 +1,9 @@
 //! Shared helpers for the black-box CLI integration tests.
 //!
-//! The harness launches only Cargo's executable, passes bytes, closes stdin
-//! and captures status plus both streams.
+//! The harness launches only Cargo's executable, feeds bytes, enforces a
+//! wall-clock deadline while draining both output streams, and captures status
+//! plus both streams. Temporary directories are created exclusively and only
+//! paths this process created are ever removed.
 
 #![allow(
     dead_code,
@@ -16,10 +18,11 @@
 )]
 
 use std::ffi::OsString;
-use std::io::{self, Write};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Child, Command, ExitStatus, Output, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
@@ -27,33 +30,90 @@ use serde_json::Value;
 /// Path of the Cargo-built binary under test.
 const BIN: &str = env!("CARGO_BIN_EXE_shellscope");
 
+/// Default wall-clock limit for one CLI invocation in this harness.
+pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// Candidate names tried before a temporary directory creation gives up.
+pub const TEMP_DIR_ATTEMPTS: u32 = 64;
+
+/// Result of running one CLI process under a harness deadline.
+#[derive(Debug)]
+pub enum RunOutcome {
+    /// The process exited; both streams are captured.
+    Exited(Output),
+    /// The process exceeded the deadline, was killed and reaped.
+    TimedOut {
+        /// Identifier of the child that was killed and reaped.
+        pid: u32,
+    },
+}
+
+enum StdinMode {
+    /// Write these bytes, then close the child's stdin.
+    Bytes(Vec<u8>),
+    /// Leave the child's stdin pipe open until the child exits or times out.
+    Held,
+}
+
+struct Spec<'a> {
+    args: &'a [OsString],
+    cwd: Option<&'a Path>,
+    stdin: StdinMode,
+    timeout: Duration,
+    close_stdout: bool,
+}
+
 /// Launch the CLI, pass `input` on stdin, close the pipe and capture everything.
 pub fn invoke(args: &[&str], input: &[u8]) -> io::Result<Output> {
-    let owned: Vec<OsString> = args.iter().map(OsString::from).collect();
-    invoke_os(&owned, input)
+    invoke_with_timeout(args, input, DEFAULT_TIMEOUT)
+}
+
+/// Like [`invoke`], with an explicit wall-clock limit.
+pub fn invoke_with_timeout(args: &[&str], input: &[u8], timeout: Duration) -> io::Result<Output> {
+    let owned = os_args(args);
+    let spec = Spec {
+        args: &owned,
+        cwd: None,
+        stdin: StdinMode::Bytes(input.to_vec()),
+        timeout,
+        close_stdout: false,
+    };
+    expect_exit(run(spec)?, timeout)
+}
+
+/// Like [`invoke`], but run the child in `dir` (its actual working directory).
+pub fn invoke_in(dir: &Path, args: &[&str], input: &[u8]) -> io::Result<Output> {
+    invoke_in_with_timeout(dir, args, input, DEFAULT_TIMEOUT)
+}
+
+/// Like [`invoke_in`], with an explicit wall-clock limit.
+pub fn invoke_in_with_timeout(
+    dir: &Path,
+    args: &[&str],
+    input: &[u8],
+    timeout: Duration,
+) -> io::Result<Output> {
+    let owned = os_args(args);
+    let spec = Spec {
+        args: &owned,
+        cwd: Some(dir),
+        stdin: StdinMode::Bytes(input.to_vec()),
+        timeout,
+        close_stdout: false,
+    };
+    expect_exit(run(spec)?, timeout)
 }
 
 /// Like [`invoke`], but with OS-string arguments (for non-UTF-8 argv tests).
 pub fn invoke_os(args: &[OsString], input: &[u8]) -> io::Result<Output> {
-    let mut child = Command::new(BIN)
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()?;
-    let sent = child
-        .stdin
-        .take()
-        .ok_or_else(|| io::Error::other("missing stdin"))
-        .and_then(|mut pipe| pipe.write_all(input));
-    let result = child.wait_with_output()?;
-    // Early input rejection can close the pipe before the last byte is sent.
-    if let Err(error) = sent {
-        if error.kind() != io::ErrorKind::BrokenPipe || result.status.success() {
-            return Err(error);
-        }
-    }
-    Ok(result)
+    let spec = Spec {
+        args,
+        cwd: None,
+        stdin: StdinMode::Bytes(input.to_vec()),
+        timeout: DEFAULT_TIMEOUT,
+        close_stdout: false,
+    };
+    expect_exit(run(spec)?, DEFAULT_TIMEOUT)
 }
 
 /// Run a successful analysis request and parse its single JSON value.
@@ -139,33 +199,42 @@ pub fn at<'a>(value: &'a Value, path: &str) -> &'a Value {
     current
 }
 
-/// Run a request whose stdin is held open forever and expect it to finish anyway.
+/// Run a request whose stdin is held open and expect it to finish by itself.
 ///
-/// The child is killed if it does not exit within the deadline, so a regression
-/// fails the test quickly instead of hanging it.
+/// The child is killed and reaped if it does not exit within the deadline, so
+/// a regression fails the test quickly instead of hanging it.
 pub fn invoke_holding_stdin(args: &[&str]) -> Output {
-    let mut child = Command::new(BIN)
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .expect("spawn shellscope");
-    let deadline = Instant::now() + Duration::from_secs(10);
-    loop {
-        match child.try_wait() {
-            Ok(Some(_)) => break,
-            Ok(None) if Instant::now() < deadline => {
-                std::thread::sleep(Duration::from_millis(10));
-            }
-            Ok(None) => {
-                let _ = child.kill();
-                break;
-            }
-            Err(error) => panic!("could not poll child: {error}"),
+    let timeout = Duration::from_secs(10);
+    match invoke_holding_stdin_outcome(args, timeout).expect("spawn shellscope") {
+        RunOutcome::Exited(output) => output,
+        RunOutcome::TimedOut { pid } => {
+            panic!("shellscope process {pid} did not exit while stdin stayed open")
         }
     }
-    child.wait_with_output().expect("wait for child")
+}
+
+/// Run the CLI with stdin held open under an explicit deadline.
+pub fn invoke_holding_stdin_outcome(args: &[&str], timeout: Duration) -> io::Result<RunOutcome> {
+    let owned = os_args(args);
+    let spec = Spec {
+        args: &owned,
+        cwd: None,
+        stdin: StdinMode::Held,
+        timeout,
+        close_stdout: false,
+    };
+    run(spec)
+}
+
+/// Whether no process with `pid` exists anymore (Unix only).
+#[cfg(unix)]
+pub fn process_is_gone(pid: u32) -> bool {
+    Command::new("kill")
+        .args(["-0", &pid.to_string()])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .is_ok_and(|status| !status.success())
 }
 
 /// Run with `--stdin`, closing stdout before any input is sent.
@@ -174,27 +243,156 @@ pub fn invoke_holding_stdin(args: &[&str]) -> Output {
 /// end of stdout is already gone when its first output write happens.
 #[cfg(unix)]
 pub fn invoke_with_closed_stdout(args: &[&str], input: &[u8]) -> Output {
-    let mut child = Command::new(BIN)
-        .args(args)
+    let owned = os_args(args);
+    let timeout = DEFAULT_TIMEOUT;
+    let spec = Spec {
+        args: &owned,
+        cwd: None,
+        stdin: StdinMode::Bytes(input.to_vec()),
+        timeout,
+        close_stdout: true,
+    };
+    match run(spec).expect("spawn shellscope") {
+        RunOutcome::Exited(output) => output,
+        RunOutcome::TimedOut { pid } => {
+            panic!("shellscope process {pid} did not exit after its stdout was closed")
+        }
+    }
+}
+
+fn os_args(args: &[&str]) -> Vec<OsString> {
+    args.iter().map(OsString::from).collect()
+}
+
+fn expect_exit(outcome: RunOutcome, timeout: Duration) -> io::Result<Output> {
+    match outcome {
+        RunOutcome::Exited(output) => Ok(output),
+        RunOutcome::TimedOut { pid } => Err(io::Error::new(
+            io::ErrorKind::TimedOut,
+            format!("shellscope process {pid} did not exit within {timeout:?}"),
+        )),
+    }
+}
+
+/// Spawn the child, drain both streams on threads, and wait with a deadline.
+///
+/// The input writer and output readers run concurrently, so neither a full
+/// stdin pipe nor a full stdout/stderr pipe can block the deadline loop.
+fn run(spec: Spec<'_>) -> io::Result<RunOutcome> {
+    let mut command = Command::new(BIN);
+    command.args(spec.args);
+    if let Some(dir) = spec.cwd {
+        command.current_dir(dir);
+    }
+    let mut child = command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .spawn()
-        .expect("spawn shellscope");
-    drop(child.stdout.take());
-    let sent = child.stdin.take().expect("missing stdin").write_all(input);
-    let output = child.wait_with_output().expect("wait for child");
-    if let Err(error) = sent {
-        assert_eq!(
-            error.kind(),
-            io::ErrorKind::BrokenPipe,
-            "unexpected write error"
-        );
+        .spawn()?;
+    let pid = child.id();
+
+    let stdout_reader = if spec.close_stdout {
+        drop(child.stdout.take());
+        None
+    } else {
+        let pipe = child
+            .stdout
+            .take()
+            .ok_or_else(|| io::Error::other("missing stdout"))?;
+        Some(thread::spawn(move || read_all(pipe)))
+    };
+    let stderr_pipe = child
+        .stderr
+        .take()
+        .ok_or_else(|| io::Error::other("missing stderr"))?;
+    let stderr_reader = thread::spawn(move || read_all(stderr_pipe));
+
+    let mut held_stdin = None;
+    let writer = match spec.stdin {
+        StdinMode::Bytes(bytes) => {
+            let mut pipe = child
+                .stdin
+                .take()
+                .ok_or_else(|| io::Error::other("missing stdin"))?;
+            Some(thread::spawn(move || -> io::Result<()> {
+                pipe.write_all(&bytes)?;
+                pipe.flush()
+            }))
+        }
+        StdinMode::Held => {
+            held_stdin = child.stdin.take();
+            None
+        }
+    };
+
+    let (status, timed_out) = wait_until(&mut child, spec.timeout)?;
+    drop(held_stdin);
+    let stdout = match stdout_reader {
+        Some(reader) => join_stream(reader)?,
+        None => Vec::new(),
+    };
+    let stderr = join_stream(stderr_reader)?;
+    let sent = match writer {
+        Some(writer) => Some(
+            writer
+                .join()
+                .map_err(|_| io::Error::other("stdin writer thread panicked"))?,
+        ),
+        None => None,
+    };
+    if timed_out {
+        return Ok(RunOutcome::TimedOut { pid });
     }
-    output
+    if let Some(Err(error)) = sent {
+        // Early input rejection can close the pipe before the last byte is sent.
+        if error.kind() != io::ErrorKind::BrokenPipe || status.success() {
+            return Err(error);
+        }
+    }
+    Ok(RunOutcome::Exited(Output {
+        status,
+        stdout,
+        stderr,
+    }))
+}
+
+fn wait_until(child: &mut Child, timeout: Duration) -> io::Result<(ExitStatus, bool)> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return Ok((status, false)),
+            Ok(None) if Instant::now() >= deadline => {
+                let _ = child.kill();
+                let status = child.wait()?;
+                return Ok((status, true));
+            }
+            Ok(None) => thread::sleep(Duration::from_millis(5)),
+            Err(error) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(error);
+            }
+        }
+    }
+}
+
+fn read_all(mut pipe: impl Read) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::new();
+    pipe.read_to_end(&mut bytes)?;
+    Ok(bytes)
+}
+
+fn join_stream(reader: JoinHandle<io::Result<Vec<u8>>>) -> io::Result<Vec<u8>> {
+    reader
+        .join()
+        .map_err(|_| io::Error::other("stream reader thread panicked"))?
 }
 
 /// An isolated temporary directory removed on drop.
+///
+/// Creation uses `create_dir` exclusively: an existing directory, file or
+/// symbolic link at a candidate name is never reused, written to or removed.
+#[derive(Debug)]
 pub struct TempDir {
     path: PathBuf,
 }
@@ -204,12 +402,32 @@ impl TempDir {
     pub fn new(label: &str) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let sequence = NEXT.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!(
-            "shellscope-cli-{}-{label}-{sequence}",
-            std::process::id()
-        ));
-        std::fs::create_dir_all(&path).expect("create temporary directory");
-        Self { path }
+        let preferred = format!("shellscope-cli-{}-{label}-{sequence}", std::process::id());
+        Self::create_in(&std::env::temp_dir(), &preferred).expect("create temporary directory")
+    }
+
+    /// Create `parent/preferred`, falling back to numbered names on collision.
+    ///
+    /// The directory is created atomically; a colliding name is left untouched
+    /// and the returned object can only remove the directory this call created.
+    pub fn create_in(parent: &Path, preferred: &str) -> io::Result<Self> {
+        for attempt in 0..TEMP_DIR_ATTEMPTS {
+            let name = if attempt == 0 {
+                preferred.to_owned()
+            } else {
+                format!("{preferred}-{attempt}")
+            };
+            let path = parent.join(name);
+            match std::fs::create_dir(&path) {
+                Ok(()) => return Ok(Self { path }),
+                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
+                Err(error) => return Err(error),
+            }
+        }
+        Err(io::Error::new(
+            io::ErrorKind::AlreadyExists,
+            "no free temporary directory name",
+        ))
     }
 
     /// The directory's absolute path.

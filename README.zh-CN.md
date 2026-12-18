@@ -1,6 +1,6 @@
 # Shellscope
 
-[English](README.md) · [报告结构](docs/design/shell-operations.md) · [参与开发](CONTRIBUTING.md)
+[English](README.md) · [CLI](docs/cli.md) · [报告结构](docs/design/shell-operations.md) · [参与开发](CONTRIBUTING.md)
 
 Shellscope 是一个 Rust 静态分析库。输入一条命令、Shell 类型和目录信息，就能在执行前查看它可能读取或修改哪些文件。
 
@@ -11,16 +11,28 @@ Shellscope 是一个 Rust 静态分析库。输入一条命令、Shell 类型和
 | SSH 主机 `build` | 读取 | `/srv/status` |
 | 本地 Shell | 写入 | `/work/status.txt` |
 
-## 快速体验
+## 快速开始：Shellscope CLI
 
-准备好 [rustup](https://rustup.rs/) 和编译 tree-sitter 语法所需的 C 编译器。仓库固定使用 Rust 1.99.1。在仓库根目录用 POSIX Shell 运行以下命令。
+准备好 [rustup](https://rustup.rs/) 和编译 tree-sitter 语法所需的 C 编译器。仓库固定使用 Rust 1.99.1。在仓库根目录用 POSIX Shell 构建 release 二进制并分析一条命令：
 
 ```sh
-cargo run --locked -q -p shellscope-shell --example probe -- \
-  --shell posix --cwd /work --command "ssh build 'cat /srv/status' > status.txt"
+cargo build --release --locked -p shellscope-cli
+./target/release/shellscope analyze --shell posix --cwd /work \
+  --command 'cat input.txt > output.txt'
 ```
 
-示例只解析文本并打印报告，不会连接服务器、读取目标文件或创建 `status.txt`。在 `--` 后加 `--verbose` 可查看解析出的命令单元。也支持 `--shell powershell` 和 `--shell cmd`。
+单引号内的命令作为一个字面参数传给 Shellscope，外层 Shell 不会展开。stdin 示例同样使用带引号的 `printf` 字面量：
+
+```sh
+printf '%s' 'cat input.txt > output.txt' | \
+  ./target/release/shellscope analyze --shell posix --cwd /work --stdin
+```
+
+两条命令输出同一个紧凑 JSON 对象，加 `--pretty` 可缩进。选项、字段说明和[完整示例](docs/cli.md#complete-examples)见 [CLI v1 协议](docs/cli.md)。命令文本以 `-` 开头时必须使用 `--command=-TEXT` 这种紧贴写法；由其他程序调用时，直接传入参数数组。其他方言是 `--shell powershell` 和 `--shell cmd`。
+
+退出码 0 表示报告、`--help` 或 `--version`，2 表示用法或输入校验错误，1 表示运行时、I/O、编码或转换失败。覆盖度不影响退出码：`complete`、`partial` 和 `opaque` 都退出 0，读取 stdout 前请先检查退出状态。诊断写到 stderr，不包含调用方提供的值。输入和报告仍可能包含命令、操作数、表达式、主机名和嵌套脚本中的敏感信息；敏感输入请优先走 stdin，避免进入 argv。
+
+CLI v1 只使用内置分析器，不加载 YAML 规则。YAML 规则仅在库内可用：把 `shellscope-ops-yaml` 注册表传给 `shellscope-shell` 的 `analyze_ops_with`。CLI 包版本 0.4.0 与 JSON 的 `schema_version` 1 相互独立。CLI v1 目前是本地开发者预览版，实测平台与资源限制见 [CLI 发布说明](docs/cli-release-notes.md)，引擎行为限制见[已知限制](docs/design/shell-operations.md#limitations)。
 
 ## 在 Rust 中使用
 
@@ -63,6 +75,7 @@ fn main() {
 
 | Crate | 用途 |
 | --- | --- |
+| [shellscope-cli](docs/cli.md) | 输出结构化 JSON（`schema_version` 1）的内置分析器 CLI |
 | [shellscope-shell](crates/shell/README.md) | 解析 POSIX Shell、PowerShell 和 cmd，跟踪重定向、目录切换、部分只读 Git 命令和单层 SSH |
 | [shellscope-core](crates/core/README.md) | 处理 POSIX 和 Windows 路径及通配模式 |
 | [shellscope-code](crates/code/README.md) | 读取内联 Python、JavaScript、Ruby 和 Perl 代码，另有[中文 API 文档](crates/code/API.md) |
@@ -76,6 +89,15 @@ fn main() {
 cargo test --workspace --all-features --locked
 cargo doc --workspace --all-features --no-deps --locked
 ```
+
+需要直接查看引擎输出时，可运行 [probe 示例](crates/shell/examples/probe.rs)：
+
+```sh
+cargo run --locked -q -p shellscope-shell --example probe -- \
+  --shell posix --cwd /work --command "ssh build 'cat /srv/status' > status.txt"
+```
+
+在 `--` 后加 `--verbose` 可查看解析出的命令单元。示例中的路径和主机名可以是虚构的。
 
 更多检查见[贡献指南](CONTRIBUTING.md)。涉及安全问题，请先看[安全报告说明](SECURITY.md)。
 

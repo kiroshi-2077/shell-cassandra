@@ -76,7 +76,9 @@ pub(crate) fn context(args: &AnalyzeArgs) -> Result<(Shell, Paths), CliError> {
 #[cfg(test)]
 mod tests {
     use std::cell::Cell;
+    use std::ffi::OsStr;
     use std::io::{self, Read};
+    use std::path::Path;
     use std::rc::Rc;
 
     use super::*;
@@ -111,6 +113,27 @@ mod tests {
             input: argv("true"),
             pretty: false,
         }
+    }
+
+    /// Assert that a path kept the caller's exact spelling, not a normalized form.
+    fn assert_spelling(path: &Path, expected: &str) {
+        assert_eq!(path.as_os_str(), OsStr::new(expected));
+    }
+
+    /// The workspace roots exactly as spelled, for comparison with raw inputs.
+    fn workspace_spellings(paths: &Paths) -> Vec<&OsStr> {
+        paths
+            .workspaces
+            .iter()
+            .map(|workspace| workspace.as_os_str())
+            .collect()
+    }
+
+    fn assert_workspace_spellings(paths: &Paths, expected: &[&str]) {
+        assert_eq!(
+            workspace_spellings(paths),
+            expected.iter().copied().map(OsStr::new).collect::<Vec<_>>()
+        );
     }
 
     #[test]
@@ -344,41 +367,38 @@ mod tests {
 
     #[test]
     fn context_keeps_the_spelling_of_all_directories() {
-        let args = args(
-            Dialect::Posix,
-            "/work/../work",
-            "/home/./local",
-            &["/first/", "/second/../second"],
-        );
+        // Each spelling would change under normalization or trimming.
+        let cwd = " /work//./sub/../work/ ";
+        let home = "/home/./local//";
+        let roots = ["/first//", "/second/../second/.", " /third/ "];
+        let args = args(Dialect::Posix, cwd, home, &roots);
         let (_, paths) = context(&args).unwrap();
-        assert_eq!(paths.cwd, std::path::PathBuf::from("/work/../work"));
-        assert_eq!(paths.home, std::path::PathBuf::from("/home/./local"));
-        assert_eq!(
-            paths.workspaces,
-            vec![
-                std::path::PathBuf::from("/first/"),
-                std::path::PathBuf::from("/second/../second"),
-            ]
-        );
+        assert_spelling(&paths.cwd, cwd);
+        assert_spelling(&paths.home, home);
+        assert_workspace_spellings(&paths, &roots);
     }
 
     #[test]
     fn context_defaults_workspaces_to_the_effective_cwd() {
-        let (_, paths) = context(&args(Dialect::Posix, "/work", "/home/local", &[])).unwrap();
-        assert_eq!(paths.workspaces, vec![std::path::PathBuf::from("/work")]);
+        // Deliberately not the `/work` CLI default: a hardcoded fallback must fail.
+        let cwd = "/custom/project";
+        let (_, paths) = context(&args(Dialect::Posix, cwd, "/home/local", &[])).unwrap();
+        assert_eq!(workspace_spellings(&paths), [OsStr::new(cwd)]);
+        assert_spelling(&paths.cwd, cwd);
     }
 
     #[test]
     fn context_keeps_explicit_workspace_order_and_duplicates() {
-        let args = args(Dialect::Posix, "/work", "/home/local", &["/b", "/a", "/b"]);
+        let cwd = "/custom/project";
+        let roots = ["/b//", " /a/./ ", "/b//", "/a/./"];
+        let args = args(Dialect::Posix, cwd, "/home/local", &roots);
         let (_, paths) = context(&args).unwrap();
-        assert_eq!(
-            paths.workspaces,
-            vec![
-                std::path::PathBuf::from("/b"),
-                std::path::PathBuf::from("/a"),
-                std::path::PathBuf::from("/b"),
-            ]
+        assert_spelling(&paths.cwd, cwd);
+        assert_workspace_spellings(&paths, &roots);
+        // Explicit roots replace the default root; the effective cwd is not added.
+        assert!(
+            !workspace_spellings(&paths).contains(&OsStr::new(cwd)),
+            "explicit workspaces must replace the default cwd"
         );
     }
 
@@ -414,11 +434,13 @@ mod tests {
 
     #[test]
     fn context_accepts_padded_directories_verbatim() {
-        let (_, paths) =
-            context(&args(Dialect::Posix, " /work ", " /home ", &[" /root "])).unwrap();
-        assert_eq!(paths.cwd, std::path::PathBuf::from(" /work "));
-        assert_eq!(paths.home, std::path::PathBuf::from(" /home "));
-        assert_eq!(paths.workspaces, vec![std::path::PathBuf::from(" /root ")]);
+        let cwd = " \t/work ";
+        let home = " /home\n";
+        let roots = [" /root ", "\t/other\n"];
+        let (_, paths) = context(&args(Dialect::Posix, cwd, home, &roots)).unwrap();
+        assert_spelling(&paths.cwd, cwd);
+        assert_spelling(&paths.home, home);
+        assert_workspace_spellings(&paths, &roots);
     }
 
     struct CountingReader {

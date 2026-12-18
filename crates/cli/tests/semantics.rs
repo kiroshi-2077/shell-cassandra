@@ -16,27 +16,35 @@
 
 mod common;
 
+use std::path::Path;
+
 use common::*;
 use serde_json::{json, Value};
+use shellscope_shell::{analyze_ops, Paths, PipelineStage, Shell, TargetPath};
 
-const POSIX_BASE: &[&str] = &["analyze", "--cwd", "/work"];
+const POSIX_CWD: &str = "/work";
+const POSIX_HOME: &str = "/home/local";
+const WINDOWS_CWD: &str = r"C:\work";
+const WINDOWS_HOME: &str = r"C:\Users\local";
+
+const POSIX_BASE: &[&str] = &["analyze", "--cwd", POSIX_CWD];
 const POWERSHELL_BASE: &[&str] = &[
     "analyze",
     "--shell",
     "powershell",
     "--cwd",
-    r"C:\work",
+    WINDOWS_CWD,
     "--home",
-    r"C:\Users\local",
+    WINDOWS_HOME,
 ];
 const CMD_BASE: &[&str] = &[
     "analyze",
     "--shell",
     "cmd",
     "--cwd",
-    r"C:\work",
+    WINDOWS_CWD,
     "--home",
-    r"C:\Users\local",
+    WINDOWS_HOME,
 ];
 
 /// Run a default POSIX analysis in `/work` and parse the report.
@@ -73,7 +81,7 @@ struct ExpectedOp {
     target: Value,
     certainty: &'static str,
     source_unit: Option<usize>,
-    raw_arg: &'static str,
+    raw_arg: String,
     executor: Value,
 }
 
@@ -95,7 +103,7 @@ impl ExpectedOp {
             "target": self.target.clone(),
             "certainty": self.certainty,
             "source_unit": self.source_unit,
-            "raw_arg": self.raw_arg,
+            "raw_arg": self.raw_arg.as_str(),
         })
     }
 }
@@ -103,7 +111,7 @@ impl ExpectedOp {
 fn op(
     kind: &'static str,
     target: Value,
-    raw_arg: &'static str,
+    raw_arg: impl Into<String>,
     source_unit: Option<usize>,
 ) -> ExpectedOp {
     ExpectedOp {
@@ -111,7 +119,7 @@ fn op(
         target,
         certainty: "exact",
         source_unit,
-        raw_arg,
+        raw_arg: raw_arg.into(),
         executor: json!({"type": "local"}),
     }
 }
@@ -183,6 +191,84 @@ fn assert_unknowns(value: &Value, expected: &[ExpectedUnknown]) {
             .expect("an unknown-unit reason must be a string");
         assert!(!reason.is_empty(), "reason must not be empty: {actual}");
     }
+}
+
+/// Convert an engine target to the documented schema v1 wire shape without
+/// going through the CLI's own conversion, so the comparison stays independent.
+fn wire_target(target: &TargetPath) -> Value {
+    match target {
+        TargetPath::Exact(path) => exact(path_text(path)),
+        TargetPath::Glob {
+            base,
+            pattern,
+            recursive,
+        } => glob(path_text(base), pattern, *recursive),
+        TargetPath::Tree {
+            root,
+            follows_links,
+        } => json!({
+            "type": "tree",
+            "root": path_text(root),
+            "follows_links": *follows_links,
+        }),
+        TargetPath::Dynamic { raw, cwd } => dynamic(raw, cwd.as_deref().map(path_text)),
+        TargetPath::Unbounded { reason } => unbounded(reason),
+        other => panic!("no schema v1 mapping for engine target {other:?}"),
+    }
+}
+
+fn path_text(path: &Path) -> &str {
+    path.to_str()
+        .expect("engine paths in these cases must be UTF-8")
+}
+
+/// Convert an engine pipeline stage, or its absence, to the wire `stage` value.
+fn wire_stage(stage: Option<PipelineStage>) -> Value {
+    match stage {
+        Some(stage) => json!({"pipeline": stage.pipeline, "index": stage.index}),
+        None => Value::Null,
+    }
+}
+
+/// Every CLI unit's `stage` value. A missing key fails instead of looking like
+/// an explicit JSON null.
+fn cli_unit_stages(value: &Value) -> Vec<Value> {
+    at(value, "units")
+        .as_array()
+        .expect("units must be an array")
+        .iter()
+        .map(|unit| {
+            unit.get("stage")
+                .unwrap_or_else(|| panic!("unit has no `stage` key: {unit}"))
+                .clone()
+        })
+        .collect()
+}
+
+/// Stages from a direct engine call with the context configured by
+/// [`POWERSHELL_BASE`].
+fn powershell_engine_stages(command: &str) -> Vec<Value> {
+    let paths = Paths::new(WINDOWS_CWD, WINDOWS_HOME, [WINDOWS_CWD]);
+    let report = analyze_ops(command, Shell::PowerShell, &paths);
+    report
+        .units
+        .iter()
+        .map(|unit| wire_stage(unit.stage))
+        .collect()
+}
+
+/// The target of the single operation the engine reports for a POSIX command
+/// in the default `/work` and `/home/local` context, as schema v1 JSON.
+fn posix_engine_target(command: &str) -> Value {
+    let paths = Paths::new(POSIX_CWD, POSIX_HOME, [POSIX_CWD]);
+    let report = analyze_ops(command, Shell::Posix, &paths);
+    let [operation] = report.ops.as_slice() else {
+        panic!(
+            "expected exactly one engine operation for {command:?}: {:?}",
+            report.ops
+        );
+    };
+    wire_target(&operation.target)
 }
 
 #[test]
@@ -419,7 +505,8 @@ fn powershell_cmdlets_map_to_file_operations() {
             Some(0),
         )],
     );
-    // Every PowerShell statement is modelled as a pipeline, even when bare.
+    // PowerShell stages are nullable: this ordinary bare statement carries a
+    // stage, but some synthesized PowerShell units report null instead.
     assert_eq!(unit(&value, 0)["stage"], json!({"pipeline": 1, "index": 0}));
 
     let value = analyze_in(
@@ -436,6 +523,59 @@ fn powershell_cmdlets_map_to_file_operations() {
             Some(0),
         )],
     );
+}
+
+#[test]
+fn powershell_stages_are_nullable_and_match_the_engine() {
+    // `stage` is a required key for every dialect, but its value is nullable
+    // in PowerShell too: an ordinary bare statement can carry a stage object,
+    // while some synthesized units report null. A null stage does not by
+    // itself say whether the source contained `|`, and stages keep engine
+    // numbering rather than being renumbered by CLI output order.
+    let cases = [
+        (
+            "Get-Content $null",
+            vec!["Get-Content"],
+            vec![json!({"pipeline": 1, "index": 0})],
+        ),
+        (
+            "[IO.Directory]::SetCurrentDirectory('x'); Get-Content a",
+            vec!["Set-Location", "Get-Content"],
+            vec![Value::Null, json!({"pipeline": 2, "index": 0})],
+        ),
+        ("$p.Kill()", vec!["Stop-Process"], vec![Value::Null]),
+        (
+            "Get-Content a | Set-Content b",
+            vec!["Get-Content", "Set-Content"],
+            vec![
+                json!({"pipeline": 1, "index": 0}),
+                json!({"pipeline": 1, "index": 1}),
+            ],
+        ),
+    ];
+
+    for (command, expected_programs, expected_stages) in cases {
+        let value = analyze_in(POWERSHELL_BASE, command);
+        let programs: Vec<&str> = at(&value, "units")
+            .as_array()
+            .expect("units must be an array")
+            .iter()
+            .map(|unit| {
+                unit["program"]
+                    .as_str()
+                    .expect("unit program must be a string")
+            })
+            .collect();
+        assert_eq!(programs, expected_programs, "programs for {command:?}");
+
+        let stages = cli_unit_stages(&value);
+        assert_eq!(stages, expected_stages, "stages for {command:?}");
+        assert_eq!(
+            stages,
+            powershell_engine_stages(command),
+            "CLI stages differ from analyze_ops for {command:?}"
+        );
+    }
 }
 
 #[test]
@@ -1056,37 +1196,30 @@ fn shell_special_characters_are_preserved_in_targets() {
 }
 
 #[test]
-fn quoted_bracket_paths_are_reported_as_globs_engine_limitation() {
-    // Engine limitation: quoting stops shell expansion, but the analyzer still
-    // reports a quoted bracket path as a glob. The spelling is right while the
-    // target variant is not; recorded as observed rather than hidden.
-    let value = analyze("cat 'file[1].txt'");
-    assert_report(
-        &value,
-        "complete",
-        &[op(
-            "read",
-            glob("/work", "file[1].txt", false),
-            "file[1].txt",
-            Some(0),
-        )],
-    );
-    assert_eq!(
-        unit(&value, 0)["args"],
-        json!([{"type": "known", "text": "file[1].txt"}])
-    );
-
-    let value = analyze("cat 'café$name[1].txt'");
-    assert_report(
-        &value,
-        "complete",
-        &[op(
-            "read",
-            glob("/work", "café$name[1].txt", false),
-            "café$name[1].txt",
-            Some(0),
-        )],
-    );
+fn quoted_bracket_paths_match_the_engine_classification() {
+    // Observed engine limitation, recorded only in this comment: quoting stops
+    // shell expansion, yet the analyzer currently reports a quoted bracket
+    // path as a glob rather than an exact path. The CLI contract is to pass
+    // the engine target through unchanged, so the expected target below is
+    // mapped from `analyze_ops`; an engine classification fix changes the
+    // target without breaking this test.
+    for (command, raw_arg) in [
+        ("cat 'file[1].txt'", "file[1].txt"),
+        ("cat 'café$name[1].txt'", "café$name[1].txt"),
+    ] {
+        let value = analyze(command);
+        let target = posix_engine_target(command);
+        assert_eq!(
+            at(&value, "operations.0.target"),
+            &target,
+            "CLI target must match the engine target for {command:?}"
+        );
+        assert_report(&value, "complete", &[op("read", target, raw_arg, Some(0))]);
+        assert_eq!(
+            unit(&value, 0)["args"],
+            json!([{"type": "known", "text": raw_arg}])
+        );
+    }
 }
 
 #[test]
@@ -1451,22 +1584,32 @@ fn opaque_dynamic_program_and_unbounded_archive_record_their_targets() {
     );
 
     let value = analyze("tar -xPf backup.tar");
+    assert_eq!(unit(&value, 0)["key"], "tar");
+    assert_unknowns(&value, &[]);
+
+    // An unbounded reason is a documented opaque human-readable string, not a
+    // stable code. Read it from the report and assert its structure and its
+    // repetition in `raw_arg` without pinning the current engine wording.
+    let unbounded_target = at(&value, "operations.1.target");
+    assert_eq!(unbounded_target["type"], "unbounded");
+    let reason = unbounded_target["reason"]
+        .as_str()
+        .expect("an unbounded target must carry a string reason");
+    assert!(!reason.is_empty(), "an unbounded reason must not be empty");
+    assert_eq!(
+        at(&value, "operations.1.raw_arg"),
+        &unbounded_target["reason"],
+        "unbounded raw_arg must equal the target reason"
+    );
     assert_report(
         &value,
         "opaque",
         &[
             op("read", exact("/work/backup.tar"), "backup.tar", Some(0)),
-            op(
-                "write",
-                unbounded("unpacks to absolute paths only known when it runs"),
-                "unpacks to absolute paths only known when it runs",
-                Some(0),
-            ),
+            op("write", unbounded(reason), reason, Some(0)),
             op("write", tree("/work"), ".", Some(0)),
         ],
     );
-    assert_eq!(unit(&value, 0)["key"], "tar");
-    assert_unknowns(&value, &[]);
 }
 
 #[test]
@@ -1514,7 +1657,8 @@ fn command_and_stdin_agree_for_multiline_posix_and_windows_input() {
     );
     assert_eq!(unit(&value, 0)["shell"], "powershell");
     assert_eq!(unit(&value, 1)["stage"], json!({"pipeline": 1, "index": 1}));
-    // A newline starts a new PowerShell pipeline; stage is never null there.
+    // A newline starts a new PowerShell pipeline and these ordinary statements
+    // carry a stage; PowerShell stages are nullable for synthesized units.
     assert_eq!(unit(&value, 2)["stage"], json!({"pipeline": 2, "index": 0}));
 
     let value = analyze_from_both_sources(

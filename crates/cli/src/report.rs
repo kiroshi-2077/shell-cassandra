@@ -279,14 +279,14 @@ mod tests {
     fn every_executor_maps_to_wire_form() {
         let converted = convert_executor(&Executor::Local).unwrap();
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"local"}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({"type": "local"})
         );
 
         let converted = convert_executor(&Executor::Unknown).unwrap();
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"unknown"}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({"type": "unknown"})
         );
 
         let ssh = Executor::Ssh {
@@ -296,8 +296,8 @@ mod tests {
         };
         let converted = convert_executor(&ssh).unwrap();
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"ssh","host":"build","user":"dev","port":2222}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({"type": "ssh", "host": "build", "user": "dev", "port": 2222})
         );
 
         let bare = Executor::Ssh {
@@ -307,8 +307,8 @@ mod tests {
         };
         let converted = convert_executor(&bare).unwrap();
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"ssh","host":"build","user":null,"port":null}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({"type": "ssh", "host": "build", "user": null, "port": null})
         );
     }
 
@@ -316,9 +316,10 @@ mod tests {
     fn every_target_variant_maps_without_losing_fields() {
         let exact = TargetPath::Exact(PathBuf::from("/work/../input"));
         let converted = convert_target(&exact).unwrap();
+        // Deliberately out of wire order: JSON object key order is irrelevant.
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"exact","path":"/work/../input"}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({"path": "/work/../input", "type": "exact"})
         );
 
         let glob = TargetPath::Glob {
@@ -328,8 +329,13 @@ mod tests {
         };
         let converted = convert_target(&glob).unwrap();
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"glob","base":"/work/src","pattern":"**/*.rs","recursive":true}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({
+                "type": "glob",
+                "base": "/work/src",
+                "pattern": "**/*.rs",
+                "recursive": true
+            })
         );
 
         let tree = TargetPath::Tree {
@@ -338,8 +344,12 @@ mod tests {
         };
         let converted = convert_target(&tree).unwrap();
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"tree","root":"/work/tmp","follows_links":true}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({
+                "type": "tree",
+                "root": "/work/tmp",
+                "follows_links": true
+            })
         );
 
         let dynamic = TargetPath::Dynamic {
@@ -348,8 +358,8 @@ mod tests {
         };
         let converted = convert_target(&dynamic).unwrap();
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"dynamic","raw":"$HOME","cwd":"/work"}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({"type": "dynamic", "raw": "$HOME", "cwd": "/work"})
         );
 
         let dynamic = TargetPath::Dynamic {
@@ -358,8 +368,8 @@ mod tests {
         };
         let converted = convert_target(&dynamic).unwrap();
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"dynamic","raw":"config","cwd":null}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({"type": "dynamic", "raw": "config", "cwd": null})
         );
 
         let unbounded = TargetPath::Unbounded {
@@ -367,8 +377,8 @@ mod tests {
         };
         let converted = convert_target(&unbounded).unwrap();
         assert_eq!(
-            serde_json::to_string(&converted).unwrap(),
-            r#"{"type":"unbounded","reason":"archive extraction"}"#
+            serde_json::to_value(&converted).unwrap(),
+            serde_json::json!({"type": "unbounded", "reason": "archive extraction"})
         );
     }
 
@@ -377,22 +387,22 @@ mod tests {
         let cases = [
             (
                 ArgView::Known("value".to_owned()),
-                r#"{"type":"known","text":"value"}"#,
+                serde_json::json!({"type": "known", "text": "value"}),
             ),
             (
                 ArgView::Unknown("$X".to_owned()),
-                r#"{"type":"unknown","text":"$X"}"#,
+                serde_json::json!({"type": "unknown", "text": "$X"}),
             ),
             (
                 ArgView::Template("a\"$X\"".to_owned()),
-                r#"{"type":"template","text":"a\"$X\""}"#,
+                serde_json::json!({"type": "template", "text": "a\"$X\""}),
             ),
-            (ArgView::Input, r#"{"type":"input"}"#),
-            (ArgView::Null, r#"{"type":"null"}"#),
+            (ArgView::Input, serde_json::json!({"type": "input"})),
+            (ArgView::Null, serde_json::json!({"type": "null"})),
         ];
         for (view, expected) in cases {
             let converted = convert_arg(&view).unwrap();
-            assert_eq!(serde_json::to_string(&converted).unwrap(), expected);
+            assert_eq!(serde_json::to_value(&converted).unwrap(), expected);
         }
     }
 

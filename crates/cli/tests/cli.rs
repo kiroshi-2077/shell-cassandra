@@ -11,11 +11,11 @@
 
 mod common;
 
+#[cfg(unix)]
 use std::ffi::OsString;
 use std::process::Output;
 
 use common::*;
-use serde_json::Value;
 
 /// Build an `analyze` invocation with the documented `/work` context.
 fn analyze<'a>(extra: &'a [&'a str]) -> Vec<&'a str> {
@@ -277,6 +277,10 @@ fn invalid_utf8_argv_is_rejected_without_echoing_the_value() {
     assert!(!String::from_utf8_lossy(&output.stderr).contains("secret"));
 }
 
+// Windows CreateProcessW limits a command line to 32,767 UTF-16 code units, so
+// a 65,536-byte argv case cannot be spawned there. The in-process argv budget
+// tests in `src/input.rs` still cover the boundary on every platform.
+#[cfg(not(windows))]
 #[test]
 fn the_argv_budget_is_inclusive_at_65536_bytes() {
     let accepted = format!("cat a{}", " ".repeat(65_536 - "cat a".len()));
@@ -436,17 +440,4 @@ fn a_closed_stdout_is_an_output_error_with_exit_one() {
         String::from_utf8_lossy(&output.stderr),
         "shellscope: could not write stdout\n"
     );
-}
-
-fn json_text(value: &Value) -> String {
-    serde_json::to_string(value).expect("serialize parsed JSON")
-}
-
-#[test]
-fn parsed_output_round_trips_through_serde_json() {
-    let output = analyze_command("cat a > b");
-    assert_success(&output);
-    let value = parse_json(&output.stdout);
-    let text = json_text(&value);
-    assert_eq!(parse_json(format!("{text}\n").as_bytes()), value);
 }
