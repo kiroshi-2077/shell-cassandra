@@ -1,0 +1,443 @@
+//! Black-box behavior of the `shellscope` executable: arguments, streams,
+//! input bounds, exit codes and JSON framing. Analysis content lives in the
+//! sibling protocol, semantics, consistency and security suites.
+
+#![allow(
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unwrap_used,
+    reason = "integration-test helpers may fail a test by panicking"
+)]
+
+mod common;
+
+#[cfg(unix)]
+use std::ffi::OsString;
+use std::process::Output;
+
+use common::*;
+
+/// Build an `analyze` invocation with the documented `/work` context.
+fn analyze<'a>(extra: &'a [&'a str]) -> Vec<&'a str> {
+    let mut args = vec!["analyze", "--cwd", "/work"];
+    args.extend_from_slice(extra);
+    args
+}
+
+fn analyze_command(command: &str) -> Output {
+    invoke(&analyze(&["--command", command]), b"").expect("spawn shellscope")
+}
+
+fn analyze_stdin(command: &[u8]) -> Output {
+    invoke(&analyze(&["--stdin"]), command).expect("spawn shellscope")
+}
+
+fn assert_stdout_message(output: &Output, expected: &str) {
+    assert_usage(output);
+    assert_eq!(
+        String::from_utf8_lossy(&output.stderr),
+        format!("shellscope: {expected}\n")
+    );
+}
+
+#[test]
+#[allow(
+    clippy::disallowed_macros,
+    reason = "asserts the version that clap reports for this package"
+)]
+fn root_help_and_version_are_text_on_stdout() {
+    let help = invoke(&["--help"], b"").expect("spawn shellscope");
+    assert_success(&help);
+    let text = String::from_utf8(help.stdout).expect("help is UTF-8");
+    assert!(text.contains("Usage: shellscope <COMMAND>"), "{text}");
+    assert!(text.contains("analyze"), "{text}");
+
+    let version = invoke(&["--version"], b"").expect("spawn shellscope");
+    assert_success(&version);
+    assert_eq!(
+        String::from_utf8(version.stdout).unwrap(),
+        format!("shellscope {}\n", env!("CARGO_PKG_VERSION"))
+    );
+}
+
+#[test]
+#[allow(
+    clippy::disallowed_macros,
+    reason = "asserts the version that clap reports for this package"
+)]
+fn analyze_help_and_version_are_text_on_stdout() {
+    let help = invoke(&analyze(&["--help"]), b"").expect("spawn shellscope");
+    assert_success(&help);
+    let text = String::from_utf8(help.stdout).expect("help is UTF-8");
+    assert!(text.contains("Usage: shellscope analyze"), "{text}");
+    for option in [
+        "--shell",
+        "--cwd",
+        "--home",
+        "--workspace",
+        "--command",
+        "--stdin",
+        "--pretty",
+    ] {
+        assert!(text.contains(option), "help is missing {option}: {text}");
+    }
+
+    let version = invoke(&analyze(&["--version"]), b"").expect("spawn shellscope");
+    assert_success(&version);
+    assert_eq!(
+        String::from_utf8(version.stdout).unwrap(),
+        format!("shellscope-analyze {}\n", env!("CARGO_PKG_VERSION"))
+    );
+}
+
+#[test]
+fn command_and_stdin_agree_on_the_documented_example() {
+    let command = "cat input.txt > output.txt";
+    let from_arg = analyze_command(command);
+    let from_stdin = analyze_stdin(command.as_bytes());
+    assert_success(&from_arg);
+    assert_success(&from_stdin);
+    assert_eq!(from_arg.stdout, from_stdin.stdout);
+    let value = parse_json(&from_arg.stdout);
+    assert_eq!(at(&value, "schema_version"), 1);
+    assert_eq!(at(&value, "coverage"), "complete");
+    assert_eq!(at(&value, "operations.0.op"), "read");
+    assert_eq!(at(&value, "operations.0.target.path"), "/work/input.txt");
+    assert_eq!(at(&value, "operations.1.op"), "write");
+    assert_eq!(at(&value, "operations.1.target.path"), "/work/output.txt");
+}
+
+#[test]
+fn default_context_matches_the_probe_defaults() {
+    let output = invoke(&["analyze", "--command", "cat a; echo b > c"], b"").expect("spawn");
+    assert_success(&output);
+    let value = parse_json(&output.stdout);
+    assert_eq!(at(&value, "operations.0.target.path"), "/work/a");
+    assert_eq!(at(&value, "operations.1.target.path"), "/work/c");
+}
+
+#[test]
+fn compact_json_is_one_line_and_pretty_json_has_the_same_value() {
+    let compact = analyze_command("cat a");
+    assert_success(&compact);
+    let body = compact.stdout.strip_suffix(b"\n").expect("terminal LF");
+    assert!(!body.contains(&b'\n'), "compact output has extra newlines");
+    assert!(body.starts_with(b"{") && body.ends_with(b"}"));
+    assert_eq!(parse_json(&compact.stdout)["schema_version"], 1);
+
+    let pretty = invoke(&analyze(&["--pretty", "--command", "cat a"]), b"").expect("spawn");
+    assert_success(&pretty);
+    let text = String::from_utf8(pretty.stdout.clone()).expect("UTF-8");
+    assert!(text.starts_with("{\n  \""), "{text}");
+    assert!(
+        text.lines().count() > 10,
+        "pretty output is not indented: {text}"
+    );
+    assert_eq!(parse_json(&compact.stdout), parse_json(&pretty.stdout));
+}
+
+#[test]
+fn multiline_command_and_final_newline_are_preserved() {
+    let without = analyze_command("cat a\ncat b");
+    let with = analyze_command("cat a\ncat b\n");
+    let piped = analyze_stdin(b"cat a\ncat b\n");
+    for output in [&without, &with, &piped] {
+        assert_success(output);
+    }
+    let value = parse_json(&with.stdout);
+    assert_eq!(at(&value, "coverage"), "complete");
+    let operations = at(&value, "operations").as_array().expect("operations");
+    assert_eq!(operations.len(), 2);
+    assert_eq!(operations[0]["target"]["path"], "/work/a");
+    assert_eq!(operations[1]["target"]["path"], "/work/b");
+    assert_eq!(parse_json(&without.stdout), value);
+    assert_eq!(parse_json(&piped.stdout), value);
+
+    let crlf = analyze_stdin(b"cat a\r\ncat b\r\n");
+    assert_success(&crlf);
+    assert_eq!(parse_json(&crlf.stdout), value);
+    let crlf_arg = analyze_command("cat a\r\ncat b\r\n");
+    assert_success(&crlf_arg);
+    assert_eq!(parse_json(&crlf_arg.stdout), value);
+}
+
+#[test]
+fn both_input_sources_are_rejected_in_either_order() {
+    let cases = [
+        analyze(&["--command", "cat a", "--stdin"]),
+        analyze(&["--stdin", "--command", "cat a"]),
+    ];
+    for args in &cases {
+        let output = invoke(args, b"").expect("spawn shellscope");
+        assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+    }
+}
+
+#[test]
+fn duplicate_options_are_rejected() {
+    let cases = [
+        analyze(&["--command", "cat a", "--command", "cat b"]),
+        analyze(&["--stdin", "--stdin"]),
+        analyze(&["--shell", "posix", "--shell", "cmd", "--command", "cat a"]),
+        analyze(&["--home", "/one", "--home", "/two", "--command", "cat a"]),
+        analyze(&["--pretty", "--pretty", "--command", "cat a"]),
+        vec![
+            "analyze",
+            "--cwd",
+            "/one",
+            "--cwd",
+            "/two",
+            "--command",
+            "cat a",
+        ],
+    ];
+    for args in &cases {
+        let output = invoke(args, b"").expect("spawn shellscope");
+        assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+    }
+}
+
+#[test]
+fn a_missing_input_source_is_rejected() {
+    let cases = [vec!["analyze"], analyze(&["--pretty"])];
+    for args in &cases {
+        let output = invoke(args, b"").expect("spawn shellscope");
+        assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+    }
+}
+
+#[test]
+fn missing_option_values_are_rejected() {
+    for option in ["--shell", "--cwd", "--home", "--workspace", "--command"] {
+        let output = invoke(&["analyze", option], b"").expect("spawn shellscope");
+        assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+    }
+}
+
+#[test]
+fn invalid_options_do_not_echo_their_values() {
+    let unknown = invoke(&analyze(&["--synthetic-secret", "value"]), b"").expect("spawn");
+    assert_stdout_message(&unknown, "invalid arguments, see shellscope analyze --help");
+    assert!(!String::from_utf8_lossy(&unknown.stderr).contains("synthetic-secret"));
+
+    let dialect = invoke(
+        &analyze(&["--shell", "synthetic-secret", "--command", "cat a"]),
+        b"",
+    )
+    .expect("spawn");
+    assert_stdout_message(&dialect, "invalid arguments, see shellscope analyze --help");
+    assert!(!String::from_utf8_lossy(&dialect.stderr).contains("synthetic-secret"));
+
+    let subcommand = invoke(&["frobnicate"], b"").expect("spawn");
+    assert_stdout_message(
+        &subcommand,
+        "invalid arguments, see shellscope analyze --help",
+    );
+}
+
+#[test]
+fn no_arguments_are_a_usage_error() {
+    let output = invoke(&[], b"").expect("spawn shellscope");
+    assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+}
+
+#[test]
+fn empty_and_blank_inputs_are_rejected_for_both_sources() {
+    for text in ["", " ", "\t\r\n", "\u{00a0}", "\u{3000}\n"] {
+        let from_arg = analyze_command(text);
+        assert_stdout_message(&from_arg, "command input is empty or blank");
+        let from_stdin = analyze_stdin(text.as_bytes());
+        assert_stdout_message(&from_stdin, "command input is empty or blank");
+    }
+}
+
+#[test]
+fn a_nul_byte_is_rejected() {
+    let output = analyze_stdin(b"cat a\0b");
+    assert_stdout_message(&output, "command input contains a NUL byte");
+}
+
+#[test]
+fn invalid_utf8_stdin_is_rejected() {
+    let output = analyze_stdin(b"cat \xff");
+    assert_stdout_message(&output, "command input is not valid UTF-8");
+}
+
+#[cfg(unix)]
+#[test]
+fn invalid_utf8_argv_is_rejected_without_echoing_the_value() {
+    use std::os::unix::ffi::OsStringExt;
+
+    let args = vec![
+        OsString::from("analyze"),
+        OsString::from_vec(b"--command=cat \xffsecret".to_vec()),
+    ];
+    let output = invoke_os(&args, b"").expect("spawn shellscope");
+    assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+    assert!(!String::from_utf8_lossy(&output.stderr).contains("secret"));
+}
+
+// Windows CreateProcessW limits a command line to 32,767 UTF-16 code units, so
+// a 65,536-byte argv case cannot be spawned there. The in-process argv budget
+// tests in `src/input.rs` still cover the boundary on every platform.
+#[cfg(not(windows))]
+#[test]
+fn the_argv_budget_is_inclusive_at_65536_bytes() {
+    let accepted = format!("cat a{}", " ".repeat(65_536 - "cat a".len()));
+    let output = analyze_command(&accepted);
+    assert_success(&output);
+    let value = parse_json(&output.stdout);
+    assert_eq!(at(&value, "coverage"), "complete");
+    assert_eq!(at(&value, "operations.0.target.path"), "/work/a");
+
+    let rejected = format!("{accepted} ");
+    let output = analyze_command(&rejected);
+    assert_stdout_message(&output, "command input exceeds 65536 bytes");
+}
+
+#[test]
+fn the_stdin_budget_is_inclusive_at_65536_bytes() {
+    let accepted = format!("cat a{}", " ".repeat(65_536 - "cat a".len()));
+    let output = analyze_stdin(accepted.as_bytes());
+    assert_success(&output);
+    let value = parse_json(&output.stdout);
+    assert_eq!(at(&value, "coverage"), "complete");
+    assert_eq!(at(&value, "operations.0.target.path"), "/work/a");
+
+    let rejected = format!("{accepted} ");
+    let output = analyze_stdin(rejected.as_bytes());
+    assert_stdout_message(&output, "command input exceeds 65536 bytes");
+}
+
+#[test]
+fn the_budget_counts_bytes_not_characters() {
+    let text = format!("cat {}", "é".repeat((65_536 - 4) / 2));
+    assert_eq!(text.len(), 65_536);
+    let output = analyze_stdin(text.as_bytes());
+    assert_success(&output);
+    let value = parse_json(&output.stdout);
+    let expected = format!("/work/{}", "é".repeat((65_536 - 4) / 2));
+    assert_eq!(
+        at(&value, "operations.0.target.path").as_str(),
+        Some(expected.as_str())
+    );
+
+    let output = analyze_stdin(format!("{text}x").as_bytes());
+    assert_stdout_message(&output, "command input exceeds 65536 bytes");
+}
+
+#[test]
+fn a_leading_dash_command_needs_the_equals_form() {
+    let accepted = invoke(&analyze(&["--command=-cat a"]), b"").expect("spawn");
+    assert_success(&accepted);
+    let value = parse_json(&accepted.stdout);
+    assert_eq!(at(&value, "units.0.program"), "-cat");
+
+    let rejected = invoke(&analyze(&["--command", "-cat a"]), b"").expect("spawn");
+    assert_stdout_message(
+        &rejected,
+        "invalid arguments, see shellscope analyze --help",
+    );
+}
+
+#[test]
+fn a_command_does_not_wait_for_stdin_to_close() {
+    let output = invoke_holding_stdin(&analyze(&["--command", "cat a"]));
+    assert_success(&output);
+    let value = parse_json(&output.stdout);
+    assert_eq!(at(&value, "operations.0.target.path"), "/work/a");
+}
+
+#[test]
+fn blank_directory_options_are_rejected() {
+    let cases: Vec<(Vec<&str>, &str)> = vec![
+        (
+            vec!["analyze", "--cwd", " ", "--command", "cat a"],
+            "--cwd must not be blank",
+        ),
+        (
+            analyze(&["--home", "\t", "--command", "cat a"]),
+            "--home must not be blank",
+        ),
+        (
+            analyze(&["--workspace", "\n", "--command", "cat a"]),
+            "--workspace must not be blank",
+        ),
+        (
+            vec!["analyze", "--cwd", "", "--command", "cat a"],
+            "--cwd must not be blank",
+        ),
+        (
+            analyze(&["--home", "", "--command", "cat a"]),
+            "--home must not be blank",
+        ),
+        (
+            analyze(&["--workspace", "", "--command", "cat a"]),
+            "--workspace must not be blank",
+        ),
+    ];
+    for (args, message) in &cases {
+        let output = invoke(args, b"").expect("spawn shellscope");
+        assert_stdout_message(&output, message);
+    }
+}
+
+#[test]
+fn repeated_workspace_roots_are_accepted() {
+    let output = invoke(
+        &[
+            "analyze",
+            "--cwd",
+            "/work",
+            "--workspace",
+            "/first",
+            "--workspace",
+            "/second",
+            "--workspace",
+            "/first",
+            "--command",
+            "cat a > b",
+        ],
+        b"",
+    )
+    .expect("spawn shellscope");
+    assert_success(&output);
+    let value = parse_json(&output.stdout);
+    assert_eq!(at(&value, "operations.0.target.path"), "/work/a");
+    assert_eq!(at(&value, "operations.1.target.path"), "/work/b");
+}
+
+#[test]
+fn explicit_context_options_change_resolution_without_touching_the_host() {
+    let output = invoke(
+        &[
+            "analyze",
+            "--cwd",
+            "/srv/app",
+            "--home",
+            "/srv/home",
+            "--workspace",
+            "/srv",
+            "--command",
+            "cat ~/notes; cat rel",
+        ],
+        b"",
+    )
+    .expect("spawn shellscope");
+    assert_success(&output);
+    let value = parse_json(&output.stdout);
+    assert_eq!(at(&value, "operations.0.target.path"), "/srv/home/notes");
+    assert_eq!(at(&value, "operations.1.target.path"), "/srv/app/rel");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_closed_stdout_is_an_output_error_with_exit_one() {
+    let output = invoke_with_closed_stdout(&["analyze", "--stdin"], b"cat a");
+    assert_eq!(output.status.code(), Some(1), "stderr: {:?}", output.stderr);
+    assert!(output.stdout.is_empty());
+    assert_eq!(
+        String::from_utf8_lossy(&output.stderr),
+        "shellscope: could not write stdout\n"
+    );
+}
