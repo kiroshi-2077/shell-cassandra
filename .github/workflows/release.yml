@@ -1,0 +1,34 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Show Rust version
+        run: rustc --version
+
+      - name: Build release binary
+        run: cargo build --release --locked -p shell-cassandra-cli
+
+      - name: Package binary
+        run: |
+          tar -czf shell-cassandra-macos-arm64.tar.gz \
+            -C target/release shell-cassandra
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: shell-cassandra-macos-arm64
+          path: shell-cassandra-macos-arm64.tar.gz
+          if-no-files-found: error
+          retention-days: 7
