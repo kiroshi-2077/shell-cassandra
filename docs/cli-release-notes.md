@@ -9,8 +9,8 @@ tagged pre-release is [`v0.1.0-alpha.1`](releases/v0.1.0-alpha.1.md).
 Prebuilt archives are produced by the release workflow for macOS arm64
 (`aarch64-apple-darwin`), Linux x86_64 (`x86_64-unknown-linux-gnu`, built on
 Ubuntu 22.04) and Windows x86_64 (`x86_64-pc-windows-msvc`, built on Windows
-Server 2025). The release workflow smoke-tests each archive with `--version`,
-`--help` and `analyze` from both input sources.
+Server 2025). The release workflow smoke-tests each built binary with
+`--version`, `--help` and `analyze` from both input sources before packaging.
 
 The workspace pins Rust 1.99.1 for these builds. The manifest declares Rust
 1.90 as its minimum version, but other toolchains have not been tested. CLI v1

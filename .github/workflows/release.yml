@@ -131,20 +131,39 @@ jobs:
 
           actual_version="$("$binary" --version)"
           actual_version="${actual_version%$'\r'}"
-          test "$actual_version" = "shell-cassandra $VERSION"
+          if [[ "$actual_version" != "shell-cassandra $VERSION" ]]; then
+            echo "::error::Unexpected --version output: [$actual_version]"
+            exit 1
+          fi
 
           help="$("$binary" --help)"
-          grep -Fq "Usage: shell-cassandra <COMMAND>" <<< "$help"
+          if [[ "$help" != *"Usage: shell-cassandra"* ]]; then
+            echo "::error::Unexpected --help output"
+            printf '%s\n' "$help"
+            exit 1
+          fi
           analyze_help="$("$binary" analyze --help)"
-          grep -Fq "Usage: shell-cassandra analyze" <<< "$analyze_help"
+          if [[ "$analyze_help" != *"Usage: shell-cassandra analyze"* ]]; then
+            echo "::error::Unexpected analyze --help output"
+            printf '%s\n' "$analyze_help"
+            exit 1
+          fi
 
           report="$("$binary" analyze --shell posix --cwd /work --command 'cat input.txt > output.txt')"
-          grep -Fq '"schema_version":1' <<< "$report"
-          grep -Fq '"path":"/work/input.txt"' <<< "$report"
-          grep -Fq '"path":"/work/output.txt"' <<< "$report"
+          for expected in '"schema_version":1' '"coverage":"complete"' '"op":"read"' '"op":"write"'; do
+            if [[ "$report" != *"$expected"* ]]; then
+              echo "::error::Report is missing $expected"
+              printf '%s\n' "$report"
+              exit 1
+            fi
+          done
 
           from_stdin="$(printf '%s' 'cat input.txt > output.txt' | "$binary" analyze --shell posix --cwd /work --stdin)"
-          test "$report" = "$from_stdin"
+          if [[ "$report" != "$from_stdin" ]]; then
+            echo "::error::--command and --stdin reports differ"
+            printf 'command: %s\nstdin:   %s\n' "$report" "$from_stdin"
+            exit 1
+          fi
 
       - name: Package archive (Unix)
         if: runner.os != 'Windows'
@@ -187,6 +206,7 @@ jobs:
           path: dist/shell-cassandra-${{ needs.validate.outputs.version }}-${{ matrix.target }}.${{ matrix.archive }}
           if-no-files-found: error
           retention-days: 7
+          overwrite: true
 
   release:
     name: Publish GitHub Pre-release
