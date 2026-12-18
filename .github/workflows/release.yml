@@ -125,8 +125,10 @@ jobs:
           set -euo pipefail
 
           binary="target/${{ matrix.target }}/release/shell-cassandra"
+          command_name="shell-cassandra"
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             binary="${binary}.exe"
+            command_name="${command_name}.exe"
           fi
 
           actual_version="$("$binary" --version)"
@@ -137,13 +139,13 @@ jobs:
           fi
 
           help="$("$binary" --help)"
-          if [[ "$help" != *"Usage: shell-cassandra"* ]]; then
+          if [[ "$help" != *"Usage: $command_name"* ]]; then
             echo "::error::Unexpected --help output"
             printf '%s\n' "$help"
             exit 1
           fi
           analyze_help="$("$binary" analyze --help)"
-          if [[ "$analyze_help" != *"Usage: shell-cassandra analyze"* ]]; then
+          if [[ "$analyze_help" != *"Usage: $command_name analyze"* ]]; then
             echo "::error::Unexpected analyze --help output"
             printf '%s\n' "$analyze_help"
             exit 1
