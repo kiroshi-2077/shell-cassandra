@@ -1,5 +1,11 @@
 # DPSK handoff for Shellscope CLI v1
 
+> **Completion status.** Implemented on local `feature/cli`. All five pending
+> functions are filled in and the acceptance coverage below lives in
+> `crates/cli/tests` plus module tests. See the
+> [completion record](#completion-record) for the changes, verification
+> results and remaining engine limitations.
+
 Start in the **shellscope-public** checkout on local `feature/cli`. The engine
 base is `main` at `3b1e06973d0d581ea2c5e5e8b11011f454587662`. Start implementation
 from the framework commit that added this file. Identify it even after later
@@ -101,3 +107,100 @@ cargo test --workspace --all-features --locked
 cargo test -p shellscope-shell --no-default-features --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
 ```
+
+## Completion record
+
+Implemented on local `feature/cli` without changing the v1 JSON contract, the
+engine crates, workspace lint policy, versions or CI configuration.
+
+### Implementation
+
+- `input::context` maps the three dialect names explicitly, rejects blank
+  `--cwd`, `--home` and `--workspace` values while passing nonblank spelling on
+  verbatim, keeps explicit workspace roots in order with duplicates, and falls
+  back to `[cwd]` only when no root was supplied.
+- `input::read_command` uses only the selected source. Stdin is read through
+  `MAX_COMMAND_BYTES + 1` bytes before decoding; byte length, UTF-8, NUL and
+  blank checks apply identically to argv and stdin, and the original text is
+  preserved byte for byte.
+- `report::analyze` delegates once to `shellscope_shell::analyze_ops`.
+- `report::convert` explicitly maps every contract enum and field, borrows
+  text from the engine, rejects non-UTF-8 paths and unknown non-exhaustive
+  variants, and copies indices, order and duplicates unchanged.
+- `report::encode` selects compact or pretty `serde_json` output, appends one
+  LF, and maps encoding failures to a fixed runtime diagnostic.
+- `CliError::Pending`, all `TODO(DPSK)` markers and the temporary
+  `expect(dead_code)` attributes are removed. Usage errors exit 2; runtime,
+  read, encoding and output failures exit 1.
+
+### Tests
+
+Unit tests (41) live in `crates/cli/src`: input bounds and multibyte
+boundaries, bounded stdin reads, source selection, context construction, each
+enum/target/argument conversion (including the reserved `Executor::Unknown`),
+non-UTF-8 path rejection, JSON framing and escaping, and injected read, write
+and flush failures.
+
+Black-box suites under `crates/cli/tests` (113 tests):
+
+| Suite | Tests | Focus |
+| --- | --- | --- |
+| `cli.rs` | 26 | arguments, sources, bounds, streams, exit codes, help/version, framing |
+| `protocol.rs` | 28 | all wire kinds, targets, arguments, stages and indices; examples; escaping |
+| `semantics.rs` | 30 | file operations, dialects, cd/globs/dynamic paths, inline scripts, SSH, coverage |
+| `consistency.rs` | 13 | direct `analyze_ops` report vs CLI JSON over a 40-case corpus and hand-written values |
+| `security.rs` | 16 | sentinel fixtures and traps: no execution, network or filesystem side effects |
+
+`crates/cli/tests/common/mod.rs` holds the shared black-box harness (the
+original `invoke` helper, now reused by every suite).
+
+### Verification
+
+All commands below were run from the checkout root and passed:
+
+- `cargo fmt --all --check`
+- `cargo check --workspace --all-targets --all-features --locked`
+- `cargo lint`
+- `cargo test -p shellscope-cli --locked` — 154 passed, 0 failed
+- `cargo test --workspace --all-features --locked` — 617 passed, 0 failed,
+  6 ignored (the pre-existing timing and memory tests)
+- `cargo test -p shellscope-shell --no-default-features --locked` — 229 passed,
+  0 failed
+- `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked`
+- `cargo build --release -p shellscope-cli --locked`; the release binary was
+  run on both documented examples and on `--pretty`, `--stdin` and `--help`.
+
+### Differences from the framework
+
+- No wire or CLI behavior changes. Private conversion helpers
+  `convert_certainty` and `convert_unknown_unit` are infallible because their
+  engine types cannot represent unsupported values; all non-exhaustive engine
+  enums keep explicit fallbacks.
+- `report::analyze` keeps the scaffold's `Result` signature; a local
+  `#[allow(clippy::unnecessary_wraps)]` records that the engine call itself is
+  infallible.
+- The shared `invoke` helper moved to `tests/common/mod.rs` so all suites can
+  reuse it.
+- Exact diagnostic wording was chosen here: the contract fixes the error
+  classes, exit codes and streams, not the text.
+- Test-only local lint allowances cover panicking helpers and the security
+  suite's synthetic fixture I/O; workspace lint configuration is unchanged.
+
+### Known engine limitations recorded by the tests (not CLI defects)
+
+- PowerShell units always carry a `stage` object even outside a pipeline
+  (`Get-Content $null` gives pipeline 1, index 0). `cli.md` now states this
+  explicitly; the CLI reports the engine value unchanged.
+- Quoted glob-looking operands (`cat 'file[1].txt'`) are classified as `glob`
+  by the engine.
+- Operation order is engine extraction order: reads and listings, then
+  mutations, then redirects, with local groups before remote groups.
+- `cp`, `mv` and `ln` also emit a Possible "destination is a directory" write.
+- Inline interpreter classification has engine-specific shapes: deletes lower
+  to a `tree` target and a synthetic `rm` unit, writes have a null
+  `source_unit`, and `File.write` is Complete while other inline cases are
+  Partial.
+- `Executor::Unknown` is reserved: the engine never constructs it, so
+  `{"type":"unknown"}` is covered by the conversion unit tests only.
+- `--workspace` did not change any report target in the probed corpus; root
+  order, duplicates and the `[cwd]` fallback are verified directly on `Paths`.

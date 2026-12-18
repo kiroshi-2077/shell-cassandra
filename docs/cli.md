@@ -1,9 +1,11 @@
 # Shellscope CLI v1
 
-**Framework status.** Argument parsing, help and version work. A well-formed
-analysis request currently exits 1 with a pending diagnostic and empty stdout.
-This document specifies the implementation target for [DPSK](cli-handoff.md).
-Examples describe expected reports using the existing engine.
+**Status.** Implemented. Argument parsing, context construction, input
+validation, static analysis, schema v1 conversion and UTF-8 output are covered
+by the unit tests in `crates/cli/src` and the black-box suites in
+`crates/cli/tests`. The examples below are compared with real output in those
+tests. [The handoff record](cli-handoff.md) preserves the original assignment
+and the completion notes.
 
 ## Invoke the binary
 
@@ -57,7 +59,7 @@ internal analysis limits on accepted text are reported through coverage.
 | --- | --- | --- |
 | 0 | One UTF-8 JSON object followed by LF, compact by default. Help and version are text exceptions. | Empty |
 | 2 | Empty | Argument or input validation diagnostic |
-| 1 | Empty before writing starts | Runtime diagnostic for I/O, unsupported conversion, encoding or a pending step |
+| 1 | Empty before writing starts | Runtime diagnostic for I/O, read, unsupported conversion or encoding failures |
 
 Encode before writing. A failed write or flush can leave a prefix on stdout.
 Always check status before consuming output. Never infer coverage from status.
@@ -114,7 +116,7 @@ Each unit has these fields.
 | `args`, `wrappers` | Array of argument objects and array of stripped wrapper strings. |
 | `dir` | Argument object? A JSON null means the executor's start directory, which can be unknown over SSH. |
 | `other_dirs` | Array of alternative directories, each with the same null convention. Keep null entries. |
-| `stage` | Object with one-based `pipeline` and zero-based `index`, or null outside pipelines. |
+| `stage` | Object with one-based `pipeline` and zero-based `index`. POSIX and cmd report null outside pipelines; PowerShell reports a stage object for every statement, including a single command without `|`. |
 | `handled_by_builtin` | Boolean indicating built-in recognition of file semantics. |
 
 ### Compatibility

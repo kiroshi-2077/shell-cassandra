@@ -1,11 +1,6 @@
 //! JSON schema v1. Borrow text from the merged report. All fields of the
 //! selected variant are present, including null options and empty arrays.
 
-#![expect(
-    dead_code,
-    reason = "DPSK will construct these types in report::convert"
-)]
-
 use serde::Serialize;
 
 /// Protocol version, independent of the Cargo package version.
