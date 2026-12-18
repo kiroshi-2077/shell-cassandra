@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The programs that run a script: how fish reads what it is given, and how a
 //! script handed to a `sh` is read as bash and as dash.
 

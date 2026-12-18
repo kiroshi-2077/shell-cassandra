@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The scan of Perl code before its parse (see [`perl`]), behind the crate's
 //! `perl` feature.
 //!

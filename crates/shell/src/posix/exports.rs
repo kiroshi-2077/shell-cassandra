@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a command or an assignment does to the environment and to the
 //! shell's own options: exports, hidden variables, `set` and `declare`, and
 //! the startup files a shell reads.

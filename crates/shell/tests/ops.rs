@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use shellscope_shell::{
+use shell_cassandra_shell::{
     analyze_ops, ArgView, Certainty, Coverage, FileOp, OpKind, Paths, Shell, TargetPath,
 };
 

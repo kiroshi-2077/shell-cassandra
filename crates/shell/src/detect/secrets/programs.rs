@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Which operands of each program are files it opens: the table of programs, by shell.
 
 use super::fetchers::fetched;

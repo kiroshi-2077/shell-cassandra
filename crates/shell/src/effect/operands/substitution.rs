@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Expanding the variables a unit's text names into the values the line
 //! gave them.
 

@@ -1,50 +1,50 @@
-# Shellscope
+# Shell Cassandra
 
 [English](README.md) · [CLI](docs/cli.md) · [报告结构](docs/design/shell-operations.md) · [参与开发](CONTRIBUTING.md)
 
-Shellscope 是一个 Rust 静态分析库。输入一条命令、Shell 类型和目录信息，就能在执行前查看它可能读取或修改哪些文件。
+Shell Cassandra 是一个 Rust 静态分析库。输入一条命令、Shell 类型和目录信息，就能在执行前查看它可能读取或修改哪些文件。
 
-例如，在 `/work` 目录里输入 `ssh build 'cat /srv/status' > status.txt`。重定向写在引号外，文件会落在本地。Shellscope 会把这两次操作分开列出。
+例如，在 `/work` 目录里输入 `ssh build 'cat /srv/status' > status.txt`。重定向写在引号外，文件会落在本地。Shell Cassandra 会把这两次操作分开列出。
 
 | 执行位置 | 操作 | 目标 |
 | --- | --- | --- |
 | SSH 主机 `build` | 读取 | `/srv/status` |
 | 本地 Shell | 写入 | `/work/status.txt` |
 
-## 快速开始：Shellscope CLI
+## 快速开始：Shell Cassandra CLI
 
 准备好 [rustup](https://rustup.rs/) 和编译 tree-sitter 语法所需的 C 编译器。仓库固定使用 Rust 1.99.1。在仓库根目录用 POSIX Shell 构建 release 二进制并分析一条命令：
 
 ```sh
-cargo build --release --locked -p shellscope-cli
-./target/release/shellscope analyze --shell posix --cwd /work \
+cargo build --release --locked -p shell-cassandra-cli
+./target/release/shell-cassandra analyze --shell posix --cwd /work \
   --command 'cat input.txt > output.txt'
 ```
 
-单引号内的命令作为一个字面参数传给 Shellscope，外层 Shell 不会展开。stdin 示例同样使用带引号的 `printf` 字面量：
+单引号内的命令作为一个字面参数传给 Shell Cassandra，外层 Shell 不会展开。stdin 示例同样使用带引号的 `printf` 字面量：
 
 ```sh
 printf '%s' 'cat input.txt > output.txt' | \
-  ./target/release/shellscope analyze --shell posix --cwd /work --stdin
+  ./target/release/shell-cassandra analyze --shell posix --cwd /work --stdin
 ```
 
 两条命令输出同一个紧凑 JSON 对象，加 `--pretty` 可缩进。选项、字段说明和[完整示例](docs/cli.md#complete-examples)见 [CLI v1 协议](docs/cli.md)。命令文本以 `-` 开头时必须使用 `--command=-TEXT` 这种紧贴写法；由其他程序调用时，直接传入参数数组。其他方言是 `--shell powershell` 和 `--shell cmd`。
 
 退出码 0 表示报告、`--help` 或 `--version`，2 表示用法或输入校验错误，1 表示运行时、I/O、编码或转换失败。覆盖度不影响退出码：`complete`、`partial` 和 `opaque` 都退出 0，读取 stdout 前请先检查退出状态。诊断写到 stderr，不包含调用方提供的值。输入和报告仍可能包含命令、操作数、表达式、主机名和嵌套脚本中的敏感信息；敏感输入请优先走 stdin，避免进入 argv。
 
-CLI v1 只使用内置分析器，不加载 YAML 规则。YAML 规则仅在库内可用：把 `shellscope-ops-yaml` 注册表传给 `shellscope-shell` 的 `analyze_ops_with`。CLI 包版本 0.4.0 与 JSON 的 `schema_version` 1 相互独立。CLI v1 目前是本地开发者预览版，实测平台与资源限制见 [CLI 发布说明](docs/cli-release-notes.md)，引擎行为限制见[已知限制](docs/design/shell-operations.md#limitations)。
+CLI v1 只使用内置分析器，不加载 YAML 规则。YAML 规则仅在库内可用：把 `shell-cassandra-ops-yaml` 注册表传给 `shell-cassandra-shell` 的 `analyze_ops_with`。CLI 包版本 0.4.0 与 JSON 的 `schema_version` 1 相互独立。CLI v1 目前是本地开发者预览版，实测平台与资源限制见 [CLI 发布说明](docs/cli-release-notes.md)，引擎行为限制见[已知限制](docs/design/shell-operations.md#limitations)。
 
 ## 在 Rust 中使用
 
-当前通过源码接入，API 仍可能变化。如果应用目录与 `shellscope-public` 并列，在应用的 `Cargo.toml` 中加入以下依赖。目录名不同时请按实际路径调整。
+当前通过源码接入，API 仍可能变化。如果应用目录与 `shell-cassandra` 并列，在应用的 `Cargo.toml` 中加入以下依赖。目录名不同时请按实际路径调整。
 
 ```toml
 [dependencies]
-shellscope-shell = { path = "../shellscope-public/crates/shell" }
+shell-cassandra-shell = { path = "../shell-cassandra/crates/shell" }
 ```
 
 ```rust
-use shellscope_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
+use shell_cassandra_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
 
 fn main() {
     let paths = Paths::new("/work", "/home/me", ["/work"]);
@@ -75,11 +75,11 @@ fn main() {
 
 | Crate | 用途 |
 | --- | --- |
-| [shellscope-cli](docs/cli.md) | 输出结构化 JSON（`schema_version` 1）的内置分析器 CLI |
-| [shellscope-shell](crates/shell/README.md) | 解析 POSIX Shell、PowerShell 和 cmd，跟踪重定向、目录切换、部分只读 Git 命令和单层 SSH |
-| [shellscope-core](crates/core/README.md) | 处理 POSIX 和 Windows 路径及通配模式 |
-| [shellscope-code](crates/code/README.md) | 读取内联 Python、JavaScript、Ruby 和 Perl 代码，另有[中文 API 文档](crates/code/API.md) |
-| [shellscope-ops-yaml](extensions/shell-ops-yaml/README.md) | 按需加载 YAML 命令规则 |
+| [shell-cassandra-cli](docs/cli.md) | 输出结构化 JSON（`schema_version` 1）的内置分析器 CLI |
+| [shell-cassandra-shell](crates/shell/README.md) | 解析 POSIX Shell、PowerShell 和 cmd，跟踪重定向、目录切换、部分只读 Git 命令和单层 SSH |
+| [shell-cassandra-core](crates/core/README.md) | 处理 POSIX 和 Windows 路径及通配模式 |
+| [shell-cassandra-code](crates/code/README.md) | 读取内联 Python、JavaScript、Ruby 和 Perl 代码，另有[中文 API 文档](crates/code/API.md) |
+| [shell-cassandra-ops-yaml](extensions/shell-ops-yaml/README.md) | 按需加载 YAML 命令规则 |
 
 默认启用 `inline`、`ruby` 和 `perl`。关闭默认特性可以省去内联代码分析。需要额外规则时，将实现了 `CommandRuleExt` 的对象传给 `analyze_ops_with`。
 
@@ -93,7 +93,7 @@ cargo doc --workspace --all-features --no-deps --locked
 需要直接查看引擎输出时，可运行 [probe 示例](crates/shell/examples/probe.rs)：
 
 ```sh
-cargo run --locked -q -p shellscope-shell --example probe -- \
+cargo run --locked -q -p shell-cassandra-shell --example probe -- \
   --shell posix --cwd /work --command "ssh build 'cat /srv/status' > status.txt"
 ```
 
@@ -103,6 +103,6 @@ cargo run --locked -q -p shellscope-shell --example probe -- \
 
 ## 来源与许可证
 
-Shellscope 基于 Camilo Azula 的 [milo-guards](https://github.com/camiloazula/milo-guards) 独立发展，将原有的风险判定接口改为文件操作报告。原作者署名和上游版本见 [NOTICE](NOTICE)。
+Shell Cassandra 基于 Camilo Azula 的 [milo-guards](https://github.com/camiloazula/milo-guards) 独立发展，将原有的风险判定接口改为文件操作报告。原作者署名和上游版本见 [NOTICE](NOTICE)。
 
 可任选 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 许可证使用。

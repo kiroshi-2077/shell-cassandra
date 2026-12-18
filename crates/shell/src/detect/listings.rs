@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a listing hands on: `Get-ChildItem`, `Get-Item` and the other PowerShell
 //! stages that list files, and the hidden files and patterns they match.
 
@@ -9,8 +9,8 @@ use crate::launch::find_targets;
 use crate::powershell::Params;
 use crate::unit::{operands, plain, Arg, Between, Split, Unit};
 use crate::{path, Shell};
-use shellscope_core::spelling::glob;
-use shellscope_core::Flavour;
+use shell_cassandra_core::spelling::glob;
+use shell_cassandra_core::Flavour;
 
 /// The parameters of a listing stage: `Get-ChildItem` has switch aliases that
 /// a prefix of a value parameter would take the folder for.

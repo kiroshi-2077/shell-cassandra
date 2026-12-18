@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The shape of a Perl call: its name, its qualifier and its arguments.
 
 use tree_sitter::Node;

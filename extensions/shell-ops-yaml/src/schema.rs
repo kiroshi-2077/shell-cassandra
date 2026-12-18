@@ -1,9 +1,9 @@
-//! Declarative YAML schema and validation errors for `shellscope-ops-yaml`.
+//! Declarative YAML schema and validation errors for `shell-cassandra-ops-yaml`.
 
 use std::fmt;
 
 use serde::Deserialize;
-use shellscope_shell::{Certainty, OpKind, RuleMode, Shell};
+use shell_cassandra_shell::{Certainty, OpKind, RuleMode, Shell};
 
 /// Supported schema version.
 pub const SCHEMA_VERSION: u32 = 1;
@@ -95,10 +95,10 @@ const fn default_version() -> u32 {
 pub struct RuleDef {
     /// Globally unique rule identifier (e.g. `"js.prettier.write"`).
     pub id: String,
-    /// How this rule merges with `shellscope-shell` built-in operations.
+    /// How this rule merges with `shell-cassandra-shell` built-in operations.
     #[serde(default)]
     pub mode: RuleModeSpec,
-    /// Conditions determining whether this rule matches a [`shellscope_shell::UnitView`].
+    /// Conditions determining whether this rule matches a [`shell_cassandra_shell::UnitView`].
     #[serde(rename = "match")]
     pub matcher: MatchSpec,
     /// Shared option definitions so valued flags are not mistaken for positional file paths.

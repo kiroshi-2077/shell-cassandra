@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Ruby calls that open a file, and the mode they open it in.
 
 use tree_sitter::Node;

@@ -1,8 +1,10 @@
 //! Validate overlays, error recovery and the compiled option definitions.
 use std::fs;
 
-use shellscope_ops_yaml::{schema::LoadError, RegistryConfig, YamlRuleRegistry};
-use shellscope_shell::{analyze_ops_with, Coverage, OpKind, OpsReport, Paths, Shell, TargetPath};
+use shell_cassandra_ops_yaml::{schema::LoadError, RegistryConfig, YamlRuleRegistry};
+use shell_cassandra_shell::{
+    analyze_ops_with, Coverage, OpKind, OpsReport, Paths, Shell, TargetPath,
+};
 
 const RULE: &str = "
 - id: demo
@@ -50,7 +52,7 @@ fn failed_compilation_leaves_no_ids_or_commands() {
 
 #[test]
 fn directory_load_is_atomic_across_files_and_retryable() {
-    let dir = std::env::temp_dir().join(format!("shellscope-yaml-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("shell-cassandra-yaml-{}", std::process::id()));
     fs::create_dir(&dir).unwrap();
     let first = dir.join("01.YML");
     let second = dir.join("02.yaml");
@@ -172,10 +174,10 @@ rules:
         .is_empty());
     assert_eq!(
         analyze(&reg, "savesync -ab --write").ops[0].certainty,
-        shellscope_shell::Certainty::Exact
+        shell_cassandra_shell::Certainty::Exact
     );
     assert_eq!(
         analyze(&reg, "savesync -a $flag").ops[0].certainty,
-        shellscope_shell::Certainty::Possible
+        shell_cassandra_shell::Certainty::Possible
     );
 }

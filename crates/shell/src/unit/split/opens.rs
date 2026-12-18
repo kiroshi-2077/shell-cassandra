@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Where a unit opens from: the folder it runs in, once the walk has seen what
 //! moved before it.
 

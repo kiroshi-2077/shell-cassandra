@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The rules about archives. One unpacked into a folder is a write into that
 //! folder, judged like the destination of `cp`; with no folder given it
 //! unpacks into the working directory, and the paths stored in the archive
@@ -19,8 +19,8 @@ mod unpackers;
 use super::Checker;
 use crate::unit::{Arg, Unit};
 use crate::Shell;
-use shellscope_core::spelling::glob;
-use shellscope_core::Flavour;
+use shell_cassandra_core::spelling::glob;
+use shell_cassandra_core::Flavour;
 use std::collections::HashSet;
 
 mod packers;

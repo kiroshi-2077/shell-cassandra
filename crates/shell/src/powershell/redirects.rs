@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Redirects: a redirect to a file, a word that may be one, and the tokens
 //! that glue a target to its operator.
 

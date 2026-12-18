@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The options of each interpreter: which take a value, which give code and
 //! which load files, read from a table per program.
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The programs that run a command in a guest: `wsl`, `lima` and `limactl`.
 
 use super::{

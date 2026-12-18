@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The one reader of a program's options: an [`OptionSpec`] says how the
 //! program reads them, [`OptionArgs`] answers what an argument list gives.
 //!

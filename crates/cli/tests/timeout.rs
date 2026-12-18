@@ -23,7 +23,8 @@ use common::*;
 #[test]
 fn a_blocked_stdin_child_times_out_and_is_reaped() {
     let timeout = Duration::from_millis(250);
-    match invoke_holding_stdin_outcome(&["analyze", "--stdin"], timeout).expect("spawn shellscope")
+    match invoke_holding_stdin_outcome(&["analyze", "--stdin"], timeout)
+        .expect("spawn shell-cassandra")
     {
         RunOutcome::TimedOut { pid } => {
             assert!(process_is_gone(pid), "timed-out child {pid} still exists");

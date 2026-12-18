@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Whether a redirect may fail or lose a descriptor, and what the walk drops for it.
 
 use std::ops::Range;

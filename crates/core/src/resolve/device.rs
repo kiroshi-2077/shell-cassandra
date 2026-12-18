@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Devices and shares: path component splitting, UNC share checks, and device spellings.
 
 use super::windows::{prefix, verbatim, windows_root};

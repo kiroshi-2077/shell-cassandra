@@ -1,5 +1,5 @@
 //! SSH command boundaries, execution environments and flat report references.
-use shellscope_shell::{
+use shell_cassandra_shell::{
     analyze_ops, Coverage, Executor, OpKind, OpsReport, Paths, Shell, TargetPath,
 };
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The characters a grammar's scanner reads by the C library of the host.
 //!
 //! The scanners of the bash, PowerShell and JavaScript grammars ask the C
@@ -47,7 +47,7 @@
 //!   letter (see [`powershell_stand_in`]).
 //!
 //! cmd's and Python's grammars ask the library nothing; JavaScript's and
-//! Ruby's are read by the code reader (`shellscope-code`).
+//! Ruby's are read by the code reader (`shell-cassandra-code`).
 
 use std::borrow::Cow;
 

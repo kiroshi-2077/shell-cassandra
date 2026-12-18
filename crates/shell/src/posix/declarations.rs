@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The walk of the declaration builtins and of `unset`: what they define, forget or leave unread.
 
 use tree_sitter::Node;

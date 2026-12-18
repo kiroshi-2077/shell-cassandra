@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The state of the Ruby scan: its stack of frames and what it has met on the line.
 
 use crate::parse::MAX_TREE_DEPTH;

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The files a few programs write that their line names: `sort -o` (and
 //! Windows' `sort /o`), the local file a copy from a bucket (`s3cmd get` and
 //! `sync`, `mc cp`, `s5cmd cp`), a storage account (`az storage blob

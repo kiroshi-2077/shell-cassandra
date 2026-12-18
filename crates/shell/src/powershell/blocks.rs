@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Script blocks a cmdlet runs: one written out where it stands is read by
 //! the walk; one that comes from anywhere else (`$b`, `(Get-Block)`,
 //! `[scriptblock]::Create($code)`) is code the guard does not read.

@@ -1,9 +1,9 @@
-<!-- Modified for Shellscope from milo-guards. See NOTICE. -->
+<!-- Modified for Shell Cassandra from milo-guards. See NOTICE. -->
 
-# shellscope-core
+# shell-cassandra-core
 
-Shared path model and spelling helpers for the shellscope analyzers
-([shellscope](../../README.md)).
+Shared path model and spelling helpers for the Shell Cassandra analyzers
+([Shell Cassandra](../../README.md)).
 
 - `Paths` carries the caller's working directory, home directory, workspace
   folders, drive mounts, an optional Windows home, and caller-resolved
@@ -19,11 +19,11 @@ Shared path model and spelling helpers for the shellscope analyzers
 
 It depends on nothing beyond `std` and does no I/O or environment reading.
 
-## Use from a sibling checkout named `shellscope-public`
+## Use from a sibling checkout named `shell-cassandra`
 
 ```toml
 [dependencies]
-shellscope-core = { path = "../shellscope-public/crates/core" }
+shell-cassandra-core = { path = "../shell-cassandra/crates/core" }
 ```
 
 ## License

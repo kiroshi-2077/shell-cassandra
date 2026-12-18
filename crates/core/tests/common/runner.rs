@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Case-file test runner for `absolute.cases` and `opened.cases`.
 
 #![allow(
@@ -15,7 +15,7 @@ pub mod format;
 use std::collections::BTreeMap;
 
 use format::{Record, Word};
-use shellscope_core::{Flavour, Paths, Resolver, Spelling};
+use shell_cassandra_core::{Flavour, Paths, Resolver, Spelling};
 
 pub fn posix() -> Paths {
     Paths::new("/home/me/work/repo", "/home/me", ["/home/me/work/repo"])

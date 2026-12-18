@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The tools that run their arguments as a command: tracers and runners
 //! (`strace`, `ltrace`, `script`, `ssh-agent`, `chronic`), `launchctl
 //! asuser`, `bsexec` and `submit`, `wsl`, `lima` and `limactl shell`,

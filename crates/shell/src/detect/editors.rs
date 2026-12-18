@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The rules about `ex` and `vim`: the files they edit, the files their
 //! commands and options write, and the commands they run that the guard
 //! does not read.

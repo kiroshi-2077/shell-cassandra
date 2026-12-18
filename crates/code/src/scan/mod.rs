@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the reader reads of code before it hands it to a grammar: a scan of
 //! its text, in one pass with a stack of its own (no recursion), that says
 //! how deep its brackets nest and counts the marks of the shapes a grammar

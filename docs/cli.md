@@ -1,4 +1,4 @@
-# Shellscope CLI v1
+# Shell Cassandra CLI v1
 
 **Status.** Implemented as a local developer preview. Argument parsing, context
 construction, input validation, static analysis, schema v1 conversion and UTF-8
@@ -8,18 +8,18 @@ in those tests.
 
 ## Invoke the binary
 
-Build with `cargo build --locked -p shellscope-cli`. Use `target/debug/shellscope`
+Build with `cargo build --locked -p shell-cassandra-cli`. Use `target/debug/shell-cassandra`
 from the checkout or put the binary on your PATH.
 
 ```sh
-shellscope analyze --shell posix --cwd /work --command "cat input.txt > output.txt"
-printf '%s' 'cat input.txt > output.txt' | shellscope analyze --shell posix --cwd /work --stdin
+shell-cassandra analyze --shell posix --cwd /work --command "cat input.txt > output.txt"
+printf '%s' 'cat input.txt > output.txt' | shell-cassandra analyze --shell posix --cwd /work --stdin
 ```
 
-Pass an argument array directly when calling from another program. Shellscope
+Pass an argument array directly when calling from another program. Shell Cassandra
 never executes the text, contacts hosts, loads SSH configuration or inspects
 the named files. An enclosing shell can still expand unquoted input before
-Shellscope receives it. Use a pipe for sensitive input to keep it out of argv.
+Shell Cassandra receives it. Use a pipe for sensitive input to keep it out of argv.
 Treat reports as sensitive too. Arguments, raw operands, expressions, hostnames
 and nested scripts can contain secrets or even whole commands. The protocol adds
 no copy of the input command. Diagnostics omit caller-supplied values.

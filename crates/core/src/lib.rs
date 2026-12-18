@@ -1,6 +1,6 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Cross-platform static path normalization, device spelling detection, and
-//! glob matching shared with `shellscope-shell`.
+//! glob matching shared with `shell-cassandra-shell`.
 //!
 //! Depends on nothing beyond `std`, performs zero filesystem or environment I/O,
 //! and resolves POSIX and Windows spellings identically on every host.

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The variables a line sets before the walk, from assignments,
 //! declarations, `printf -v`, `read`, `set` and loops, and the places the
 //! walk looks them up.

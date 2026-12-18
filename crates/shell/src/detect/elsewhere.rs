@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! `docker cp`, `podman cp`, and `nerdctl cp`: local files read or written.
 
 use crate::detect::Checker;

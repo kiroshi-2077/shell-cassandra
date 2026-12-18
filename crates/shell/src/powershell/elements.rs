@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Reading the elements of a PowerShell command, one at a time, into the
 //! arguments the program is handed and what the grammar says of each.
 

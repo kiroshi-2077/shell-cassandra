@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! A Windows program a POSIX line starts on Windows (Git Bash, MSYS2,
 //! Cygwin), read as cmd and PowerShell read it.
 //!

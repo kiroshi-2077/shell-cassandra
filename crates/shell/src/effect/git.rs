@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Git's leading options, and the options of the subcommands that only read
 //! and which of them name a file.
 

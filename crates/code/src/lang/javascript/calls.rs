@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What each JavaScript call does to files and what it runs.
 
 use tree_sitter::Node;

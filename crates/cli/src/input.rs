@@ -2,7 +2,7 @@
 
 use std::io::Read;
 
-use shellscope_shell::{Paths, Shell};
+use shell_cassandra_shell::{Paths, Shell};
 
 use crate::args::{AnalyzeArgs, Dialect, Input};
 use crate::error::CliError;

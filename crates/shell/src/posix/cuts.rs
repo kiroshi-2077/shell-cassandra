@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The words and redirects the grammar cuts apart or drops from a command,
 //! and the checks that find them: a dropped `-`, a word the grammar splits
 //! at a redirect, a pattern that names a file.

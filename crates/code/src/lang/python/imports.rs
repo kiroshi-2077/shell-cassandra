@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The names Python `import` binds, and how the reader follows them.
 
 use tree_sitter::Node;

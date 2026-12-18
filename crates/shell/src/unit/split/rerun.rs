@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the walk keeps of a loop, a function body or an action that runs later,
 //! to read again from another folder.
 

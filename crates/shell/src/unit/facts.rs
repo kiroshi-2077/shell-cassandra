@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the walk learned of a unit as it added it, in groups.
 
 /// What the line was like where the unit stands.

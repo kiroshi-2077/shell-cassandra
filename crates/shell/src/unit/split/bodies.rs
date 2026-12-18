@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The bodies of functions, loops and code that runs later: beginning one,
 //! ending it and settling where its calls run.
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! How a cmdlet's parameters are read: the switches and the parameters that
 //! take a value, the tables that bind each cmdlet's names and positions, and
 //! the arguments they bind.

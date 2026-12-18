@@ -1,4 +1,4 @@
-//! Black-box security tests: `shellscope` only analyzes command text.
+//! Black-box security tests: `shell-cassandra` only analyzes command text.
 //!
 //! Each case supplies a synthetic command whose execution would delete, move,
 //! chmod, overwrite, create or copy a sentinel in an isolated temporary
@@ -283,7 +283,7 @@ fn run_with_deadline(fixture: &Fixture, args: &[&str], input: &[u8], command: &s
         Err(error) if error.kind() == std::io::ErrorKind::TimedOut => {
             panic!("analysis of {command:?} exceeded {ANALYSIS_DEADLINE:?}: {error}")
         }
-        Err(error) => panic!("could not run shellscope for {command:?}: {error}"),
+        Err(error) => panic!("could not run shell-cassandra for {command:?}: {error}"),
     };
     check_output(command, &output)
 }

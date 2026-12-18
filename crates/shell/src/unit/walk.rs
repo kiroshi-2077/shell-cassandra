@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the walk of a line keeps as it goes: the flags it latches, where a unit
 //! opens from, and what a redirect, an opening or a function definition holds.
 

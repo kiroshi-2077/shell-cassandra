@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! `env`: its assignments, options and `-S` string, and the variables a
 //! wrapper sets for the program it runs.
 

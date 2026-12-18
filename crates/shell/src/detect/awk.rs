@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! awk code that runs commands or writes files, with the options and libraries gawk reads.
 
 use crate::detect::Checker;

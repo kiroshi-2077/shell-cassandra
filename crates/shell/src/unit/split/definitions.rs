@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The functions and aliases the line defines, and the calls of them.
 
 use std::collections::{HashMap, HashSet};

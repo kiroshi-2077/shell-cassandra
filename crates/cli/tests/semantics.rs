@@ -1,4 +1,4 @@
-//! Shell semantics through the real `shellscope` executable: basic file
+//! Shell semantics through the real `shell-cassandra` executable: basic file
 //! operations, dialects, pipelines, working directories, globs and dynamic
 //! paths, unusual path spellings, inline interpreter scripts and single-hop
 //! `SSH`.
@@ -20,7 +20,7 @@ use std::path::Path;
 
 use common::*;
 use serde_json::{json, Value};
-use shellscope_shell::{analyze_ops, Paths, PipelineStage, Shell, TargetPath};
+use shell_cassandra_shell::{analyze_ops, Paths, PipelineStage, Shell, TargetPath};
 
 const POSIX_CWD: &str = "/work";
 const POSIX_HOME: &str = "/home/local";
@@ -67,8 +67,8 @@ fn analyze_from_both_sources(base: &[&str], command: &str) -> Value {
     command_args.extend(["--command", command]);
     let mut stdin_args = base.to_vec();
     stdin_args.push("--stdin");
-    let from_arg = invoke(&command_args, b"").expect("spawn shellscope");
-    let from_stdin = invoke(&stdin_args, command.as_bytes()).expect("spawn shellscope");
+    let from_arg = invoke(&command_args, b"").expect("spawn shell-cassandra");
+    let from_stdin = invoke(&stdin_args, command.as_bytes()).expect("spawn shell-cassandra");
     assert_success(&from_arg);
     assert_success(&from_stdin);
     assert_eq!(from_arg.stdout, from_stdin.stdout);
@@ -1556,7 +1556,7 @@ fn complete_partial_and_opaque_coverage_all_exit_zero() {
         ("tar -xPf backup.tar", "opaque"),
     ] {
         let output = invoke(&["analyze", "--cwd", "/work", "--command", command], b"")
-            .expect("spawn shellscope");
+            .expect("spawn shell-cassandra");
         assert_success(&output);
         let value = parse_json(&output.stdout);
         assert_eq!(at(&value, "coverage"), coverage, "command: {command}");

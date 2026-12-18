@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! `find`: the places it searches, what its filters can match, and the
 //! programs its `-exec` runs for each file found.
 

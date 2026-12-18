@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What fish runs: its `-c` commands, the init commands and the options that
 //! may hold them.
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Redirects: what a redirect opens, reads or writes, where its descriptor
 //! points, and the here-documents and here-strings that feed a command.
 

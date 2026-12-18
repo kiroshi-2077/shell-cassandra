@@ -1,11 +1,11 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! `Resolver::is_own_name`: whether a name is the user whose home directory
 //! the caller gave, without regard to case on a Mac and on Windows only.
 
 mod common;
 
 use common::cases::{macos, posix, windows};
-use shellscope_core::{Paths, Resolver};
+use shell_cassandra_core::{Paths, Resolver};
 
 fn own(paths: &Paths, name: &str) -> bool {
     Resolver::new(paths).is_own_name(name)

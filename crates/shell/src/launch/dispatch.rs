@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What each program does with the rest of its arguments: the `launch` that
 //! reads a program's word and the unit a wrapper hands the program it runs.
 

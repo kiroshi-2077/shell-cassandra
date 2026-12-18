@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Where the line is: the folder the `cd`s read so far moved it to, and the
 //! others it may be in.
 

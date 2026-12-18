@@ -1,6 +1,6 @@
-# Modified for Shellscope from milo-guards. See NOTICE.
+# Modified for Shell Cassandra from milo-guards. See NOTICE.
 [package]
-name = "shellscope-shell"
+name = "shell-cassandra-shell"
 description = "Static filesystem operation analyzer for POSIX shell, PowerShell, and cmd command lines."
 version.workspace = true
 authors.workspace = true
@@ -20,13 +20,13 @@ workspace = true
 
 [features]
 default = ["inline", "ruby", "perl"]
-inline = ["dep:shellscope-code"]
-ruby = ["inline", "shellscope-code/ruby"]
-perl = ["inline", "shellscope-code/perl"]
+inline = ["dep:shell-cassandra-code"]
+ruby = ["inline", "shell-cassandra-code/ruby"]
+perl = ["inline", "shell-cassandra-code/perl"]
 
 [dependencies]
-shellscope-core.workspace = true
-shellscope-code = { workspace = true, optional = true }
+shell-cassandra-core.workspace = true
+shell-cassandra-code = { workspace = true, optional = true }
 tree-sitter.workspace = true
 tree-sitter-bash.workspace = true
 tree-sitter-powershell.workspace = true

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The strings, objects and names the Python code binds, found before the walk.
 
 use std::collections::HashMap;

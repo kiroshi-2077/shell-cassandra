@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The strings each name is set to in the code, and what a read of a name may be.
 
 use std::collections::{HashMap, HashSet};

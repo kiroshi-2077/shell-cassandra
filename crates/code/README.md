@@ -1,8 +1,8 @@
-<!-- Modified for Shellscope from milo-guards. See NOTICE. -->
+<!-- Modified for Shell Cassandra from milo-guards. See NOTICE. -->
 
-# shellscope-code
+# shell-cassandra-code
 
-[Shellscope](../../README.md) uses this crate to inspect inline Python,
+[Shell Cassandra](../../README.md) uses this crate to inspect inline Python,
 JavaScript, Ruby and Perl without running an interpreter. Ruby and Perl
 are optional features enabled by default.
 
@@ -10,17 +10,17 @@ Use `read` to collect actions and `understand` to check whether the reader
 recognizes the whole snippet. An empty list of actions can still accompany
 `NotUnderstood`. Input above 64 KiB exceeds the reader's length limit.
 
-## Use from a sibling checkout named `shellscope-public`
+## Use from a sibling checkout named `shell-cassandra`
 
 ```toml
 [dependencies]
-shellscope-code = { path = "../shellscope-public/crates/code" }
+shell-cassandra-code = { path = "../shell-cassandra/crates/code" }
 ```
 
 ## Example
 
 ```rust
-use shellscope_code::{read, understand, Act, Arg, Language, Understanding};
+use shell_cassandra_code::{read, understand, Act, Arg, Language, Understanding};
 
 // A snippet that computes is understood, and does nothing to a file.
 let code = "print(1 + 1)";
@@ -48,7 +48,7 @@ questions, and all the readings share one bound on the work, so reading the
 code inside code, or many pieces, does not multiply it.
 
 ```rust
-use shellscope_code::{Budget, Language, Understanding};
+use shell_cassandra_code::{Budget, Language, Understanding};
 
 let code = "import shutil\nshutil.rmtree('/home/me')";
 let budget = Budget::new(code.len());

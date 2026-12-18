@@ -1,12 +1,12 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Shell-syntax path resolution (`~`, `~user`, PowerShell drives/providers,
 //! `$null`, devices, brace lists, and `cd` directory joins) on top of
-//! [`shellscope_core::Resolver`].
+//! [`shell_cassandra_core::Resolver`].
 
 use std::collections::HashMap;
 
-use shellscope_core::spelling::glob;
-use shellscope_core::{Flavour, Paths, Place, SessionKind};
+use shell_cassandra_core::spelling::glob;
+use shell_cassandra_core::{Flavour, Paths, Place, SessionKind};
 
 use crate::unit::Arg;
 use crate::Shell;
@@ -178,7 +178,7 @@ pub(crate) struct Made {
 
 /// Resolves shell path arguments statically against the caller's [`Paths`].
 pub(crate) struct ShellResolver {
-    core: shellscope_core::Resolver,
+    core: shell_cassandra_core::Resolver,
     /// Remote paths have no implicit working directory or home.
     unknown_base: bool,
     linked: Linked,
@@ -189,7 +189,7 @@ pub(crate) struct ShellResolver {
 
 impl ShellResolver {
     pub(crate) fn new(paths: &Paths) -> Self {
-        let core = shellscope_core::Resolver::new(paths);
+        let core = shell_cassandra_core::Resolver::new(paths);
         Self {
             unknown_base: false,
             linked: if core.wild_links() {

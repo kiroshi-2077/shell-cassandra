@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Extraction of delete and move-source operations (`rm`, `unlink`, `Remove-Item`, `mv`, etc.).
 
 use super::Checker;

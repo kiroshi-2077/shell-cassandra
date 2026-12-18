@@ -1,4 +1,4 @@
-//! Run `shellscope-shell` + `shellscope-ops-yaml` against a JSONL log of tool calls.
+//! Run `shell-cassandra-shell` + `shell-cassandra-ops-yaml` against a JSONL log of tool calls.
 //!
 //! Usage:
 //! ```sh
@@ -13,8 +13,10 @@ use std::fs;
 use std::path::Path;
 
 use serde_json::Value;
-use shellscope_ops_yaml::{RegistryConfig, YamlRuleRegistry};
-use shellscope_shell::{analyze_ops_with, Certainty, Coverage, OpKind, Paths, Shell, TargetPath};
+use shell_cassandra_ops_yaml::{RegistryConfig, YamlRuleRegistry};
+use shell_cassandra_shell::{
+    analyze_ops_with, Certainty, Coverage, OpKind, Paths, Shell, TargetPath,
+};
 
 fn format_target(target: &TargetPath) -> String {
     match target {

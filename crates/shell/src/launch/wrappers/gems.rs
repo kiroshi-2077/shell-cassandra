@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! `gem`, `bundle`, `rvm` and `rbenv`: the files and commands they read or run.
 
 use super::{after_options, packages, Launch, GEM_EXEC_VALUES};

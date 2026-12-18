@@ -8,17 +8,17 @@
 
 use std::path::PathBuf;
 
-use shellscope_shell::{analyze_ops, Certainty, Coverage, OpKind, Paths, Shell, TargetPath};
+use shell_cassandra_shell::{analyze_ops, Certainty, Coverage, OpKind, Paths, Shell, TargetPath};
 
 fn paths() -> Paths {
     Paths::new("/work", "/home/me", ["/work"])
 }
 
-fn report(command: &str) -> shellscope_shell::OpsReport {
+fn report(command: &str) -> shell_cassandra_shell::OpsReport {
     analyze_ops(command, Shell::Posix, &paths())
 }
 
-fn has_op(report: &shellscope_shell::OpsReport, kind: OpKind, target: TargetPath) -> bool {
+fn has_op(report: &shell_cassandra_shell::OpsReport, kind: OpKind, target: TargetPath) -> bool {
     report
         .ops
         .iter()

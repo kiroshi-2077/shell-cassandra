@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! How much work the walk has done for the line, which its limits are counted
 //! against.
 
@@ -26,7 +26,7 @@ pub(crate) struct Work {
     /// The work the reader of the line's inline code may do, shared by
     /// every reading of it (made at the first).
     #[cfg(feature = "inline")]
-    pub(crate) reader: Option<shellscope_code::Budget>,
+    pub(crate) reader: Option<shell_cassandra_code::Budget>,
     /// The bytes of text the grammars have parsed for the line, and the
     /// bytes their lexers were handed for it: see [`MAX_LEXED`].
     pub(in crate::unit) parsed_bytes: usize,

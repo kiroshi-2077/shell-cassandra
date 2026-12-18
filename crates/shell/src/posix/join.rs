@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Joining a line's backslash-newlines before it is parsed, and the scan
 //! that tells where quotes, substitutions and here-document words stand
 //! while it joins.

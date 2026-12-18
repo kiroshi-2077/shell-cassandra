@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! cmd's built-in commands and the Windows tools that delete or copy, by the switches each
 //! takes.
 

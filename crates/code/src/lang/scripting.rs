@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the Ruby and Perl readers share: reading the text of a node, adding
 //! an act, checking `#!` lines, scanning before parsing, and the paths an
 //! argument names.

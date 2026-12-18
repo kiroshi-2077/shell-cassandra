@@ -1,8 +1,8 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The work of the walk over the tree, held to its units and the bytes names may take.
 
-use shellscope_code::Language::{JavaScript, Python};
-use shellscope_code::{testing, Budget, Language, Understanding};
+use shell_cassandra_code::Language::{JavaScript, Python};
+use shell_cassandra_code::{testing, Budget, Language, Understanding};
 
 use crate::common::shown;
 
@@ -92,7 +92,7 @@ pub(super) fn the_reader_s_own_work_is_held_to_its_units() {
         assert!(work.walked <= code.len() * CHAIN_UNITS, "{at}: {work:?}");
         assert!(reading.deep, "{at}");
         assert_eq!(
-            shellscope_code::understand(language, &code),
+            shell_cassandra_code::understand(language, &code),
             Understanding::NotUnderstood,
             "{at}"
         );

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The walk of the compound statements: tests, arithmetic, counted and apart commands.
 
 use tree_sitter::Node;

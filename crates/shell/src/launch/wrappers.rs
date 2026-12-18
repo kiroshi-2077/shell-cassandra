@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The wrappers that run another program or script: `env`, `xargs`,
 //! `rsync -e`, `tmux`, `cmd /c`, `powershell -Command`, `Start-Process`,
 //! cmd's `start` and the package runners (`npx`, `uvx`, `bunx`, ...).

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Built-in file operation extraction. The read and mutation passes share an
 //! operation log, a unit coverage bitmap and the pipeline producer index.
 

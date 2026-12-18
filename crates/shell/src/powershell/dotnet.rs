@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The .NET calls a line makes (`[IO.File]::ReadAllText`, `WebClient`
 //! methods, archive and secret calls) and the rules each is judged by.
 

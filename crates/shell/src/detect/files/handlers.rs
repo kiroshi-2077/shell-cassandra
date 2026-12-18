@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The handlers of the arms of the files table that take more than a few lines: the programs that delete, move, copy, link and write files.
 
 use super::cmd_commands::{builtin, sdelete, valued, written, ROBOCOPY_LOGS};

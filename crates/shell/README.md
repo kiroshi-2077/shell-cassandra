@@ -1,13 +1,13 @@
-<!-- Modified for Shellscope from milo-guards. See NOTICE. -->
+<!-- Modified for Shell Cassandra from milo-guards. See NOTICE. -->
 
-# shellscope-shell
+# shell-cassandra-shell
 
 Statically reads a shell command line (POSIX shell, PowerShell or cmd) and
 reports the file operations it would perform. It is the shell analyzer of
-[shellscope](../../README.md).
+[Shell Cassandra](../../README.md).
 
 ```rust
-use shellscope_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
+use shell_cassandra_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
 
 let paths = Paths::new("/home/me/work/repo", "/home/me", ["/home/me/work/repo"]);
 let report = analyze_ops("cat input > out", Shell::Posix, &paths);
@@ -38,7 +38,7 @@ A second SSH hop is reported in `unknown_units`.
 The analyzer reads POSIX shells, PowerShell and cmd with tree-sitter, unwraps
 wrappers (`sudo`, `env`, `xargs`, `find -exec`), follows nested shells, tracks
 `cd`, and optionally reads the Python, JavaScript, Ruby and Perl an interpreter
-is given inline (`shellscope-code`). The `inline`, `ruby` and `perl` features
+is given inline (`shell-cassandra-code`). The `inline`, `ruby` and `perl` features
 are on by default; with inline off, inline code is not read and the unit is
 unknown.
 
@@ -50,11 +50,11 @@ subcommands listed in `effect::git::opts` are extracted with their effective
 The report model, coverage, extension boundary and Git scope are described in
 [File operations](../../docs/design/shell-operations.md).
 
-## Use from a sibling checkout named `shellscope-public`
+## Use from a sibling checkout named `shell-cassandra`
 
 ```toml
 [dependencies]
-shellscope-shell = { path = "../shellscope-public/crates/shell" }
+shell-cassandra-shell = { path = "../shell-cassandra/crates/shell" }
 ```
 
 ## License

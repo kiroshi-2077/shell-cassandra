@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! `Resolver::opened`: the absolute path the system opens, with every `..`
 //! kept where it was written. The system applies a `..` after it has followed
 //! the link before it, so a caller that checks the disk needs the `..` that
@@ -9,7 +9,7 @@
 mod common;
 
 use common::cases::{posix, windows};
-use shellscope_core::{Flavour, Paths, Resolver, Spelling};
+use shell_cassandra_core::{Flavour, Paths, Resolver, Spelling};
 
 const POSIX: Flavour = Flavour::Posix;
 const WINDOWS: Flavour = Flavour::Windows;

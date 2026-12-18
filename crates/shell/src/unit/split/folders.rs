@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! How the walk follows the working directory: a `cd` or `pushd`, the folders
 //! the line may be in, and the marks it restores.
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The default parameter values a PowerShell line sets in
 //! `$PSDefaultParameterValues`. PowerShell gives each cmdlet whose name a
 //! key's `Cmdlet:Parameter` matches that parameter with the value, when the
@@ -15,8 +15,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use shellscope_core::spelling::glob;
-use shellscope_core::Flavour;
+use shell_cassandra_core::spelling::glob;
+use shell_cassandra_core::Flavour;
 use tree_sitter::Node;
 
 use super::session::{session_drive, Session};

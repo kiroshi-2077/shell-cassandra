@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The cmd statements the walk reads again: `if`, `for`, `call` and the
 //! text they run.
 

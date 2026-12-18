@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The code reader's readings of code at the bounds of the code reader's scan before a parse fit a
 //! thread of a small stack. tree-sitter's parser goes back through its
 //! stack by recursion as it merges the ways it reads code, and the reader
@@ -10,8 +10,8 @@
 //! `just timing` runs this in an optimized build too, where the thread has
 //! 1 MiB.
 
-use shellscope_code::Language::{JavaScript, Perl, Python, Ruby};
-use shellscope_code::{parses, read, understand, Act, MAX_LEN, MAX_TREE_DEPTH};
+use shell_cassandra_code::Language::{JavaScript, Perl, Python, Ruby};
+use shell_cassandra_code::{parses, read, understand, Act, MAX_LEN, MAX_TREE_DEPTH};
 
 /// The most stack a reading may take: a thread of 1 MiB in an optimized
 /// build, as a caller runs it; 2 MiB in a debug build, whose frames are
@@ -306,14 +306,14 @@ fn javascript_and_python_shapes() -> Vec<(bool, String)> {
             true,
             format!(
                 "s = '{}'\nimport shutil\nshutil.rmtree('/home/me')\n",
-                "(".repeat(shellscope_code::testing::MAX_RAW_DEPTH + 1)
+                "(".repeat(shell_cassandra_code::testing::MAX_RAW_DEPTH + 1)
             ),
         ),
         (
             false,
             format!(
                 "s = '{}';\nrequire('fs').rmSync('/home/me');\n",
-                "(".repeat(shellscope_code::testing::MAX_RAW_DEPTH + 1)
+                "(".repeat(shell_cassandra_code::testing::MAX_RAW_DEPTH + 1)
             ),
         ),
         (

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Where the Python and JavaScript readers put the acts they find.
 
 use super::constants::Collapsed;

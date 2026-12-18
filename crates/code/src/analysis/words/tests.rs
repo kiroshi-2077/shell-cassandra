@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The tests of the bounds on the lists a call builds.
 
 use crate::parse::LISTED_WORD;

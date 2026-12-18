@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Tests of the units and the split of a line.
 
 use super::limits::{MAX_DIR_LEN, MAX_QUIET};

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Adding a unit that a wrapper or a script launches: the wrapper comes off and
 //! the program it runs is added in its place, or the script it runs is split
 //! in its own grammar.

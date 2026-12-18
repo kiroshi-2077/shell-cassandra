@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Reading the options of a wrapper: where its arguments start, what an option
 //! is, and the values of the options a program reads as `getopt` does.
 

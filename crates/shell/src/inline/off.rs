@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The shell guard without the reader of inline code (the `inline` feature
 //! off): the interpreter's line is found as it always is, and none of its
 //! code is read, so every inline line is `unknown`, as code that is not read

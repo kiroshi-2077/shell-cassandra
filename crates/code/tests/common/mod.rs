@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the tests share: a short, stable spelling of an act, so a case reads
 //! as the acts it expects, and the runner of the case files (`cases`).
 
@@ -7,7 +7,7 @@
 pub mod cases;
 pub mod shapes;
 
-use shellscope_code::{Act, Arg, Language};
+use shell_cassandra_code::{Act, Arg, Language};
 
 /// An argument as a case spells it: the value when the code gives it,
 /// `?` when only known when it runs, `FOLDER*` for a path somewhere in a

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Fork bombs: the functions a line defines that start copies of themselves
 //! without end, alone (`:(){ :|:& };:`) or through each other (`f() { g & };
 //! g() { f & }`).

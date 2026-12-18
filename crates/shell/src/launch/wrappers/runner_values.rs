@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The package runners (`npx`, `uvx`, `bunx`, ...) and the options of each
 //! that take a value.
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Programs that start the command after their own options: Windows'
 //! console hosts and remote runners (`conhost`, `wt`, `psexec`, `nircmd`,
 //! `pcalua`, `rundll32`'s launchers, `gsudo`), and on POSIX systems the

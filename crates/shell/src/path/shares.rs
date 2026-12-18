@@ -1,9 +1,9 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Drives, device prefixes and network shares in a Windows path.
 
 use std::path::Path;
 
-use shellscope_core::Paths;
+use shell_cassandra_core::Paths;
 
 /// The drive letter a path starts with (`C` for `C:\Users\me`).
 pub(crate) fn drive_of(dir: &str) -> Option<char> {
@@ -96,7 +96,7 @@ pub(super) fn starts_with_admin_share(text: &str) -> bool {
 /// long path's prefix as core reads it (`C` for `\\?\C:\Users\me` and
 /// `//?/C:/Users/me`).
 pub(crate) fn directory_drive(dir: &str) -> Option<char> {
-    drive_of(shellscope_core::spelling::verbatim(dir).unwrap_or(dir))
+    drive_of(shell_cassandra_core::spelling::verbatim(dir).unwrap_or(dir))
 }
 
 /// Whether the caller names the root of Git Bash or MSYS2 (`/`) or Cygwin's

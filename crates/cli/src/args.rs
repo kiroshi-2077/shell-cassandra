@@ -5,7 +5,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 /// Statically analyze shell text without executing it.
 #[derive(Parser)]
 #[command(
-    name = "shellscope",
+    name = "shell-cassandra",
     version,
     propagate_version = true,
     disable_help_subcommand = true

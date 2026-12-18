@@ -1,4 +1,4 @@
-//! Black-box behavior of the `shellscope` executable: arguments, streams,
+//! Black-box behavior of the `shell-cassandra` executable: arguments, streams,
 //! input bounds, exit codes and JSON framing. Analysis content lives in the
 //! sibling protocol, semantics, consistency and security suites.
 
@@ -25,18 +25,18 @@ fn analyze<'a>(extra: &'a [&'a str]) -> Vec<&'a str> {
 }
 
 fn analyze_command(command: &str) -> Output {
-    invoke(&analyze(&["--command", command]), b"").expect("spawn shellscope")
+    invoke(&analyze(&["--command", command]), b"").expect("spawn shell-cassandra")
 }
 
 fn analyze_stdin(command: &[u8]) -> Output {
-    invoke(&analyze(&["--stdin"]), command).expect("spawn shellscope")
+    invoke(&analyze(&["--stdin"]), command).expect("spawn shell-cassandra")
 }
 
 fn assert_stdout_message(output: &Output, expected: &str) {
     assert_usage(output);
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
-        format!("shellscope: {expected}\n")
+        format!("shell-cassandra: {expected}\n")
     );
 }
 
@@ -46,17 +46,17 @@ fn assert_stdout_message(output: &Output, expected: &str) {
     reason = "asserts the version that clap reports for this package"
 )]
 fn root_help_and_version_are_text_on_stdout() {
-    let help = invoke(&["--help"], b"").expect("spawn shellscope");
+    let help = invoke(&["--help"], b"").expect("spawn shell-cassandra");
     assert_success(&help);
     let text = String::from_utf8(help.stdout).expect("help is UTF-8");
-    assert!(text.contains("Usage: shellscope <COMMAND>"), "{text}");
+    assert!(text.contains("Usage: shell-cassandra <COMMAND>"), "{text}");
     assert!(text.contains("analyze"), "{text}");
 
-    let version = invoke(&["--version"], b"").expect("spawn shellscope");
+    let version = invoke(&["--version"], b"").expect("spawn shell-cassandra");
     assert_success(&version);
     assert_eq!(
         String::from_utf8(version.stdout).unwrap(),
-        format!("shellscope {}\n", env!("CARGO_PKG_VERSION"))
+        format!("shell-cassandra {}\n", env!("CARGO_PKG_VERSION"))
     );
 }
 
@@ -66,10 +66,10 @@ fn root_help_and_version_are_text_on_stdout() {
     reason = "asserts the version that clap reports for this package"
 )]
 fn analyze_help_and_version_are_text_on_stdout() {
-    let help = invoke(&analyze(&["--help"]), b"").expect("spawn shellscope");
+    let help = invoke(&analyze(&["--help"]), b"").expect("spawn shell-cassandra");
     assert_success(&help);
     let text = String::from_utf8(help.stdout).expect("help is UTF-8");
-    assert!(text.contains("Usage: shellscope analyze"), "{text}");
+    assert!(text.contains("Usage: shell-cassandra analyze"), "{text}");
     for option in [
         "--shell",
         "--cwd",
@@ -82,11 +82,11 @@ fn analyze_help_and_version_are_text_on_stdout() {
         assert!(text.contains(option), "help is missing {option}: {text}");
     }
 
-    let version = invoke(&analyze(&["--version"]), b"").expect("spawn shellscope");
+    let version = invoke(&analyze(&["--version"]), b"").expect("spawn shell-cassandra");
     assert_success(&version);
     assert_eq!(
         String::from_utf8(version.stdout).unwrap(),
-        format!("shellscope-analyze {}\n", env!("CARGO_PKG_VERSION"))
+        format!("shell-cassandra-analyze {}\n", env!("CARGO_PKG_VERSION"))
     );
 }
 
@@ -168,8 +168,11 @@ fn both_input_sources_are_rejected_in_either_order() {
         analyze(&["--stdin", "--command", "cat a"]),
     ];
     for args in &cases {
-        let output = invoke(args, b"").expect("spawn shellscope");
-        assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+        let output = invoke(args, b"").expect("spawn shell-cassandra");
+        assert_stdout_message(
+            &output,
+            "invalid arguments, see shell-cassandra analyze --help",
+        );
     }
 }
 
@@ -192,8 +195,11 @@ fn duplicate_options_are_rejected() {
         ],
     ];
     for args in &cases {
-        let output = invoke(args, b"").expect("spawn shellscope");
-        assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+        let output = invoke(args, b"").expect("spawn shell-cassandra");
+        assert_stdout_message(
+            &output,
+            "invalid arguments, see shell-cassandra analyze --help",
+        );
     }
 }
 
@@ -201,23 +207,32 @@ fn duplicate_options_are_rejected() {
 fn a_missing_input_source_is_rejected() {
     let cases = [vec!["analyze"], analyze(&["--pretty"])];
     for args in &cases {
-        let output = invoke(args, b"").expect("spawn shellscope");
-        assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+        let output = invoke(args, b"").expect("spawn shell-cassandra");
+        assert_stdout_message(
+            &output,
+            "invalid arguments, see shell-cassandra analyze --help",
+        );
     }
 }
 
 #[test]
 fn missing_option_values_are_rejected() {
     for option in ["--shell", "--cwd", "--home", "--workspace", "--command"] {
-        let output = invoke(&["analyze", option], b"").expect("spawn shellscope");
-        assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+        let output = invoke(&["analyze", option], b"").expect("spawn shell-cassandra");
+        assert_stdout_message(
+            &output,
+            "invalid arguments, see shell-cassandra analyze --help",
+        );
     }
 }
 
 #[test]
 fn invalid_options_do_not_echo_their_values() {
     let unknown = invoke(&analyze(&["--synthetic-secret", "value"]), b"").expect("spawn");
-    assert_stdout_message(&unknown, "invalid arguments, see shellscope analyze --help");
+    assert_stdout_message(
+        &unknown,
+        "invalid arguments, see shell-cassandra analyze --help",
+    );
     assert!(!String::from_utf8_lossy(&unknown.stderr).contains("synthetic-secret"));
 
     let dialect = invoke(
@@ -225,20 +240,26 @@ fn invalid_options_do_not_echo_their_values() {
         b"",
     )
     .expect("spawn");
-    assert_stdout_message(&dialect, "invalid arguments, see shellscope analyze --help");
+    assert_stdout_message(
+        &dialect,
+        "invalid arguments, see shell-cassandra analyze --help",
+    );
     assert!(!String::from_utf8_lossy(&dialect.stderr).contains("synthetic-secret"));
 
     let subcommand = invoke(&["frobnicate"], b"").expect("spawn");
     assert_stdout_message(
         &subcommand,
-        "invalid arguments, see shellscope analyze --help",
+        "invalid arguments, see shell-cassandra analyze --help",
     );
 }
 
 #[test]
 fn no_arguments_are_a_usage_error() {
-    let output = invoke(&[], b"").expect("spawn shellscope");
-    assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+    let output = invoke(&[], b"").expect("spawn shell-cassandra");
+    assert_stdout_message(
+        &output,
+        "invalid arguments, see shell-cassandra analyze --help",
+    );
 }
 
 #[test]
@@ -272,8 +293,11 @@ fn invalid_utf8_argv_is_rejected_without_echoing_the_value() {
         OsString::from("analyze"),
         OsString::from_vec(b"--command=cat \xffsecret".to_vec()),
     ];
-    let output = invoke_os(&args, b"").expect("spawn shellscope");
-    assert_stdout_message(&output, "invalid arguments, see shellscope analyze --help");
+    let output = invoke_os(&args, b"").expect("spawn shell-cassandra");
+    assert_stdout_message(
+        &output,
+        "invalid arguments, see shell-cassandra analyze --help",
+    );
     assert!(!String::from_utf8_lossy(&output.stderr).contains("secret"));
 }
 
@@ -336,7 +360,7 @@ fn a_leading_dash_command_needs_the_equals_form() {
     let rejected = invoke(&analyze(&["--command", "-cat a"]), b"").expect("spawn");
     assert_stdout_message(
         &rejected,
-        "invalid arguments, see shellscope analyze --help",
+        "invalid arguments, see shell-cassandra analyze --help",
     );
 }
 
@@ -377,7 +401,7 @@ fn blank_directory_options_are_rejected() {
         ),
     ];
     for (args, message) in &cases {
-        let output = invoke(args, b"").expect("spawn shellscope");
+        let output = invoke(args, b"").expect("spawn shell-cassandra");
         assert_stdout_message(&output, message);
     }
 }
@@ -400,7 +424,7 @@ fn repeated_workspace_roots_are_accepted() {
         ],
         b"",
     )
-    .expect("spawn shellscope");
+    .expect("spawn shell-cassandra");
     assert_success(&output);
     let value = parse_json(&output.stdout);
     assert_eq!(at(&value, "operations.0.target.path"), "/work/a");
@@ -423,7 +447,7 @@ fn explicit_context_options_change_resolution_without_touching_the_host() {
         ],
         b"",
     )
-    .expect("spawn shellscope");
+    .expect("spawn shell-cassandra");
     assert_success(&output);
     let value = parse_json(&output.stdout);
     assert_eq!(at(&value, "operations.0.target.path"), "/srv/home/notes");
@@ -438,6 +462,6 @@ fn a_closed_stdout_is_an_output_error_with_exit_one() {
     assert!(output.stdout.is_empty());
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
-        "shellscope: could not write stdout\n"
+        "shell-cassandra: could not write stdout\n"
     );
 }

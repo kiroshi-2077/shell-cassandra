@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Run built-in extraction in report order, keeping redirects outside unit scopes.
 
 use std::collections::HashSet;

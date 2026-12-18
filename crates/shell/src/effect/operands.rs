@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Argument-to-file-operand tables for POSIX, PowerShell, and cmd readers.
 
 use std::borrow::Cow;

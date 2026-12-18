@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Windows path syntax: drive letters, UNC roots, verbatim (`\\?\`) prefixes,
 //! and trailing dot/space normalization.
 

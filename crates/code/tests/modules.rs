@@ -1,11 +1,11 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the crate says of a module specifier and of a coding declaration
 //! outside the code it reads (the cases are in `tests/cases/modules.cases`),
 //! and the shape of an argument.
 
 mod common;
 
-use shellscope_code::{Arg, MAX_DEPTH, MAX_LEN, MAX_TREE_DEPTH};
+use shell_cassandra_code::{Arg, MAX_DEPTH, MAX_LEN, MAX_TREE_DEPTH};
 
 #[test]
 fn a_specifier_and_a_coding_declaration_are_read_as_the_cases_say() {

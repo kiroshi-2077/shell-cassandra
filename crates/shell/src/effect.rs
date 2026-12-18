@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Operand parsing, link-following flags, glob-folder splitting, and wrapper
 //! option classification shared by [`crate::detect`] and [`crate::launch`].
 

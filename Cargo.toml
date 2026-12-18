@@ -1,4 +1,4 @@
-# Modified for Shellscope from milo-guards. See NOTICE.
+# Modified for Shell Cassandra from milo-guards. See NOTICE.
 [workspace.lints.rust]
 # `unsafe_code = forbid`: no guard needs unsafe, and a crate that ever does
 # must downgrade this consciously rather than slip it in.
@@ -83,7 +83,7 @@ members = [
 [workspace.package]
 version = "0.4.0"
 edition = "2021"
-authors = ["Shellscope contributors", "Camilo Azula"]
+authors = ["Shell Cassandra contributors", "Camilo Azula"]
 license = "MIT OR Apache-2.0"
 publish = false
 keywords = ["ai-agent", "shell", "static-analysis", "filesystem"]
@@ -91,8 +91,8 @@ categories = ["development-tools", "command-line-interface"]
 rust-version = "1.90"
 
 [workspace.dependencies]
-shellscope-core  = { path = "crates/core", version = "0.4.0" }
-shellscope-code  = { path = "crates/code", version = "0.4.0", default-features = false }
+shell-cassandra-core  = { path = "crates/core", version = "0.4.0" }
+shell-cassandra-code  = { path = "crates/code", version = "0.4.0", default-features = false }
 
 # tree-sitter's `links` key allows one version of the runtime in a whole
 # lockfile, ours and every caller's. Callers that also parse with

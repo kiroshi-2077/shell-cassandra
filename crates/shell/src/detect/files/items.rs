@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! PowerShell's item cmdlets: `Remove-Item`, `New-Item`, `Copy-Item` and `Move-Item`, by the
 //! parameters that name their paths.
 
@@ -8,7 +8,7 @@ use crate::powershell::{
     Param, Params, CLEAR_CONTENT, FOREACH_OBJECT, NEW_ITEM, OUT_FILE, SET_CONTENT, TEE_OBJECT,
 };
 use crate::unit::{Arg, Unit};
-use shellscope_core::spelling::glob;
+use shell_cassandra_core::spelling::glob;
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 

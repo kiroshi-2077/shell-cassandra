@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The names a Python or JavaScript reader works out once and keeps.
 //!
 //! Both readers follow what `import` (or `require`) binds, build the dotted

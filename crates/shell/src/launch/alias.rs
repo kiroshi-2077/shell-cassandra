@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The aliases a line defines, and the uses of them it has after.
 
 use super::{add_launched, fish_aliases, ShellFamily, MAX_FORKS};

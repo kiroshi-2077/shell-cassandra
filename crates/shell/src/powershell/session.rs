@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a line changes in the session it runs in: environment variables, the
 //! places `$HOME` and `$PWD` stand for, drives, and the hooks and defaults
 //! that run for every command.
@@ -18,8 +18,8 @@ use crate::startup;
 use crate::unit::{self, Arg, Split, Unit};
 use crate::zipopt::Names;
 use crate::{Problem, Shell};
-use shellscope_core::spelling::glob;
-use shellscope_core::Flavour;
+use shell_cassandra_core::spelling::glob;
+use shell_cassandra_core::Flavour;
 
 /// The variables of the environment that name a place, here and in cmd
 /// (see [`place_variable`] and `cmd::place`).

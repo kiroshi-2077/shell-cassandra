@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Rendering normalized absolute paths (`Resolver::absolute` and `Resolver::opened`).
 
 use std::path::PathBuf;

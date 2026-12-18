@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The code the reader does not read, or reads only so far, held to a count
 //! of the work its readings do within a `Budget` (`REPORT_BYTES`,
 //! `HANDED_BYTES` and `LOGGED_WEIGHT`, the drops and merges of versions over
@@ -26,8 +26,8 @@
 mod common;
 
 use crate::common::shown;
-use shellscope_code::testing::{self, Work};
-use shellscope_code::{Budget, Language, Understanding};
+use shell_cassandra_code::testing::{self, Work};
+use shell_cassandra_code::{Budget, Language, Understanding};
 
 #[path = "parse_budget/errors.rs"]
 mod errors;

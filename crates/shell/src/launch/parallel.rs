@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! GNU `parallel`: a command, then the values it runs it with. Each job is a
 //! line its shell runs: the command's words joined with spaces (with `-q`,
 //! each word quoted), each value put, quoted, where a replacement string

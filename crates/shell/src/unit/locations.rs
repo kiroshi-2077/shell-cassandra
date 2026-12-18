@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Where a `cd`, `pushd` or `popd` moves the shell: the target a unit moves to,
 //! how the dots in it fold, and the lists of folders the walk keeps.
 

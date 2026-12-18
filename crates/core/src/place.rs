@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Non-file device and PowerShell session drive classification.
 
 /// Non-file device or session drive category returned by device/provider checks.

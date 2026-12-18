@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Reading the argument nodes of a command into the arguments it is given,
 //! with the words the shell makes of a brace list and of the words the
 //! grammar took for a redirect's files.

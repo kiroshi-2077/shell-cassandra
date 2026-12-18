@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The files a program writes by an option: the AWS command line, the download tools, and wget.
 
 use super::copy_tools::{tool_operands, AWS_VALUED};

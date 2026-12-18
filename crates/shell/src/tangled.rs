@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The counts taken before a script is parsed: shapes a grammar takes too
 //! long over, or that are too deep to read whatever it makes of them, found
 //! by counting bytes.

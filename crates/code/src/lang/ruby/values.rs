@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The path and text values of Ruby expressions, as far as they are known.
 
 use tree_sitter::Node;

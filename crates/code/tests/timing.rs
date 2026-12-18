@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The raw scan of Ruby and of Perl, and the reason `refusal` gives, read a
 //! text of 256 KB in time linear in its length: a run of embedded documents
 //! that never end (`=begin` on every line) once took seconds, each `=begin`
@@ -41,8 +41,8 @@ fn under(what: &str, took: Duration) -> bool {
     ignore = "timing: `just timing` runs it in an optimized build"
 )]
 fn documents_that_never_end_are_scanned_in_a_bound() {
-    use shellscope_code::testing;
-    use shellscope_code::{refusal, Language};
+    use shell_cassandra_code::testing;
+    use shell_cassandra_code::{refusal, Language};
     for (name, unit) in [
         ("a document opened on every line", "=begin\n"),
         (
@@ -70,8 +70,8 @@ fn documents_that_never_end_are_scanned_in_a_bound() {
     ignore = "timing: `just timing` runs it in an optimized build"
 )]
 fn perl_texts_that_stress_the_raw_scan_are_scanned_in_a_bound() {
-    use shellscope_code::testing;
-    use shellscope_code::{refusal, Language};
+    use shell_cassandra_code::testing;
+    use shell_cassandra_code::{refusal, Language};
     for (name, unit) in [
         ("a heredoc started on every line", "<<A\n"),
         ("a quoted heredoc word that never ends", "<<'AAAAAAA"),
@@ -123,8 +123,8 @@ fn perl_texts_that_stress_the_raw_scan_are_scanned_in_a_bound() {
     reason = "the readings run on a thread of 1 MiB, as a caller's may"
 )]
 fn code_at_the_length_limit_is_read_in_a_bound() {
-    use shellscope_code::Language::{self, JavaScript, Perl, Python, Ruby};
-    use shellscope_code::{read, understand, MAX_LEN};
+    use shell_cassandra_code::Language::{self, JavaScript, Perl, Python, Ruby};
+    use shell_cassandra_code::{read, understand, MAX_LEN};
 
     let nested = format!("x = {}a{}\n", "(".repeat(399), ")".repeat(399));
     let comments = format!("    #{}\n", "c".repeat(72));
@@ -249,8 +249,8 @@ const MARGIN: Duration = Duration::from_millis(50);
     clippy::unwrap_used,
     reason = "a thread that cannot start or panics fails the test"
 )]
-fn least_of_three(language: shellscope_code::Language, code: &str) -> (Duration, Duration) {
-    use shellscope_code::{read, understand};
+fn least_of_three(language: shell_cassandra_code::Language, code: &str) -> (Duration, Duration) {
+    use shell_cassandra_code::{read, understand};
     let mut least = (Duration::MAX, Duration::MAX);
     for _ in 0..3 {
         let code = code.to_string();
@@ -293,8 +293,8 @@ fn least_of_three(language: shellscope_code::Language, code: &str) -> (Duration,
     ignore = "timing: `just timing` runs it in an optimized build"
 )]
 fn the_costly_shapes_of_the_review_are_read_in_a_few_times_plain_code() {
-    use shellscope_code::Language::{JavaScript, Python};
-    use shellscope_code::MAX_LEN;
+    use shell_cassandra_code::Language::{JavaScript, Python};
+    use shell_cassandra_code::MAX_LEN;
     for (language, plain) in [(JavaScript, "x = 1;\n"), (Python, "x = 1\n")] {
         let code = plain.repeat(MAX_LEN / plain.len());
         let (plain_read, plain_understood) = least_of_three(language, &code);

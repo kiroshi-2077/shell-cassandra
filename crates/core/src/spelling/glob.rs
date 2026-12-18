@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Wildcard patterns in a path: which entries of a folder one can match.
 //!
 //! A part of a path holding `*`, `?` or `[` stands for the entries that

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What `zip` and `unzip` are asked to do: the archive, the members and the files `-m` removes.
 
 use super::{git_reached, long_option, may_be_switch, Recursion};

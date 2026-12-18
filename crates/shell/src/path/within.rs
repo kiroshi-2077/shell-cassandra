@@ -1,8 +1,8 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Where a path lands against a folder: below it, above it, on its drive or
 //! elsewhere.
 
-use shellscope_core::spelling::glob;
+use shell_cassandra_core::spelling::glob;
 
 use super::{drive_of, found_below, found_in, is_letter, qualifier, start, whole_of, Start};
 use crate::unit::Arg;
@@ -166,7 +166,7 @@ pub(super) fn share_root(dir: &str) -> Option<Root> {
     };
     let share = match names.first().copied() {
         Some("?") => {
-            let rest = shellscope_core::spelling::verbatim(dir).unwrap_or_default();
+            let rest = shell_cassandra_core::spelling::verbatim(dir).unwrap_or_default();
             if let Some((letter, tail)) = rest.split_once(':') {
                 if is_letter(letter) && (tail.is_empty() || tail.starts_with(separator)) {
                     return Some(Root::Drive(format!("{letter}:")));

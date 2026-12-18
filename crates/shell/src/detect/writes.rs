@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The rules about what a line writes: a write, a copy, `dd`, and
 //! where a copy's sources land.
 

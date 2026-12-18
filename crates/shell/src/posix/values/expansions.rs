@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the walk reads from a `${…}` expansion, a backtick substitution and the quotes around them.
 
 use tree_sitter::Node;

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! File operations from redirects and the bindings of shell loops.
 
 use super::{Binding, Read, Split};

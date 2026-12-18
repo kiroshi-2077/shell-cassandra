@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Which code parses whole: the grammar reads it with no error. The cases
 //! of each language are in `tests/cases/parses.cases`.
 
@@ -58,7 +58,7 @@ const PLACES: [(&str, bool); 12] = [
 
 #[test]
 fn javascript_is_read_the_same_whatever_blank_a_library_may_class() {
-    use shellscope_code::{parses, refusal, Language::JavaScript};
+    use shell_cassandra_code::{parses, refusal, Language::JavaScript};
     // Where the scanner may ask, every blank gives the code that is not
     // read; where it holds text, every one gives the code that is.
     for (place, read) in PLACES {
@@ -76,7 +76,7 @@ fn javascript_is_read_the_same_whatever_blank_a_library_may_class() {
 
 #[test]
 fn any_other_character_is_read_as_its_ascii_twin_is() {
-    use shellscope_code::{parses, refusal, Language::JavaScript};
+    use shell_cassandra_code::{parses, refusal, Language::JavaScript};
     for (place, _) in PLACES {
         let twin = parses(JavaScript, &place.replace("{c}", "a"));
         for character in OTHERS {
@@ -137,7 +137,7 @@ const RUBY_PLACES: [(&str, bool, bool); 21] = [
 
 #[test]
 fn ruby_is_read_the_same_whatever_a_library_may_class_past_ascii() {
-    use shellscope_code::{parses, refusal, Language::Ruby};
+    use shell_cassandra_code::{parses, refusal, Language::Ruby};
     for (place, blank_read, other_read) in RUBY_PLACES {
         // The code, with a letter in the place, parses: the cases are about
         // the character, and not about a syntax error.
@@ -157,7 +157,7 @@ fn ruby_is_read_the_same_whatever_a_library_may_class_past_ascii() {
 
 #[test]
 fn ruby_after_a_backslash_is_not_read_when_a_blank_stands_there() {
-    use shellscope_code::{refusal, Language::Ruby};
+    use shell_cassandra_code::{refusal, Language::Ruby};
     // Ruby reads a backslash and a line end only, so this is no code that
     // parses, but the scanner asks whether the character is a space.
     for character in BLANKS {
@@ -176,7 +176,7 @@ fn ruby_after_a_backslash_is_not_read_when_a_blank_stands_there() {
 
 #[test]
 fn ruby_says_why_it_does_not_read_code() {
-    use shellscope_code::{parses, refusal, Language::Ruby};
+    use shell_cassandra_code::{parses, refusal, Language::Ruby};
     let host = "holds a character that some systems read as a space or a letter";
     assert_eq!(refusal(Ruby, "x = %w[a\u{3000}b]"), Some(host));
     assert_eq!(refusal(Ruby, "x = %w[a b]"), None);
@@ -200,7 +200,7 @@ fn ruby_says_why_it_does_not_read_code() {
 
 #[test]
 fn ruby_where_the_scan_cannot_tell_the_grammar_s_reading_is_not_read() {
-    use shellscope_code::{refusal, Language::Ruby};
+    use shell_cassandra_code::{refusal, Language::Ruby};
     // A conditional's colon, a string key's, a literal that ends at its
     // delimiter before an escape or a field, an `__END__` that is no end, a
     // global's name, a controls some library reads as a space.

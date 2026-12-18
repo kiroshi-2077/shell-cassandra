@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The aliases and functions a line defines for itself, and the variables an
 //! assignment sets that they depend on.
 

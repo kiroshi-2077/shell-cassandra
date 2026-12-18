@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a `find` expression can do with the places below each folder it
 //! searches: the repository's `.git` itself, as a folder and as the file or
 //! link it is in a linked worktree or a submodule, the entries `.git` holds
@@ -17,8 +17,8 @@
 
 use std::collections::BTreeMap;
 
-use shellscope_core::spelling::glob;
-use shellscope_core::Flavour;
+use shell_cassandra_core::spelling::glob;
+use shell_cassandra_core::Flavour;
 
 use crate::unit::{may_split, Arg};
 use crate::Shell;

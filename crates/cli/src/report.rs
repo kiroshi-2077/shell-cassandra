@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use shellscope_shell::{
+use shell_cassandra_shell::{
     ArgView, Certainty, Coverage, Executor, FileOp, OpKind, OpsReport, Paths, Shell, TargetPath,
     UnitView, UnknownUnit,
 };
@@ -16,7 +16,7 @@ use crate::v1::{self, Report, SCHEMA_VERSION};
     reason = "the scaffold keeps analysis fallible at the CLI boundary"
 )]
 pub(crate) fn analyze(command: &str, shell: Shell, paths: &Paths) -> Result<OpsReport, CliError> {
-    Ok(shellscope_shell::analyze_ops(command, shell, paths))
+    Ok(shell_cassandra_shell::analyze_ops(command, shell, paths))
 }
 
 /// Convert the final merged report without reordering or reinterpreting it.
@@ -442,7 +442,7 @@ mod tests {
 
     fn example_report() -> OpsReport {
         let paths = Paths::new("/work", "/home/local", ["/work"]);
-        shellscope_shell::analyze_ops("cat input.txt > output.txt", Shell::Posix, &paths)
+        shell_cassandra_shell::analyze_ops("cat input.txt > output.txt", Shell::Posix, &paths)
     }
 
     #[test]
@@ -465,7 +465,8 @@ mod tests {
     #[test]
     fn encode_preserves_utf8_as_utf8() {
         let paths = Paths::new("/work", "/home/local", ["/work"]);
-        let report = shellscope_shell::analyze_ops("cat 'café 日本.txt'", Shell::Posix, &paths);
+        let report =
+            shell_cassandra_shell::analyze_ops("cat 'café 日本.txt'", Shell::Posix, &paths);
         let model = convert(&report).unwrap();
         let bytes = encode(&model, false).unwrap();
         let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();

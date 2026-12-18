@@ -1,10 +1,10 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the reader of inline code found, in the shell's own terms: a delete
 //! is `rm -rf PATH`, a move `mv`, a command line a script `sh -c` reads, a
 //! literal argument list a unit. The code itself is read by
-//! `shellscope-code`; nothing here knows a language.
+//! `shell-cassandra-code`; nothing here knows a language.
 
-use shellscope_code::{self as reader, Act, Budget, Language};
+use shell_cassandra_code::{self as reader, Act, Budget, Language};
 
 use super::Code;
 use crate::launch;

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Building the units of one cmd command: its name, arguments and the
 //! splits of what it runs.
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The argument lists of a call that starts a program, held to a count: a
 //! call with names of several strings among its words is one list for each
 //! choice of one string for each name, each holding every word of the call,
@@ -20,9 +20,9 @@ mod common;
 
 use common::shapes::{call, long_calls};
 use common::{arg, shown};
-use shellscope_code::testing;
-use shellscope_code::Language::{self, JavaScript, Python, Ruby};
-use shellscope_code::{Act, MAX_LEN};
+use shell_cassandra_code::testing;
+use shell_cassandra_code::Language::{self, JavaScript, Python, Ruby};
+use shell_cassandra_code::{Act, MAX_LEN};
 
 /// The bounds, as this file holds them (see `src/lib.rs`).
 const MAX_CHOICES: usize = 256;
@@ -40,7 +40,7 @@ const LISTED_BASE: usize = 256 * 1024;
 const UNKNOWN_BYTES: usize = 64;
 
 /// The lists the reader finds in `code`, each as its words.
-fn programs(language: Language, code: &str, at: &str) -> Vec<Vec<shellscope_code::Arg>> {
+fn programs(language: Language, code: &str, at: &str) -> Vec<Vec<shell_cassandra_code::Arg>> {
     let (reading, work) = testing::read(language, code);
     assert!(!work.stopped, "{at}: {work:?}");
     reading
@@ -86,7 +86,7 @@ fn the_lists_of_a_call_hold_at_most_the_arguments_and_bytes_they_may_together() 
     }
 }
 
-fn arg_len(word: &shellscope_code::Arg) -> usize {
+fn arg_len(word: &shell_cassandra_code::Arg) -> usize {
     word.text().len()
 }
 
@@ -128,7 +128,7 @@ fn names_that_are_not_told_apart_are_words_only_known_when_the_code_runs() {
 }
 
 /// How many bytes a reading's lists count for, as the budget counts them.
-fn counted(lists: &[Vec<shellscope_code::Arg>]) -> usize {
+fn counted(lists: &[Vec<shell_cassandra_code::Arg>]) -> usize {
     lists
         .iter()
         .flatten()
@@ -269,7 +269,7 @@ fn a_call_that_goes_past_the_budget_is_read_and_the_next_is_one_list() {
         let at = format!("{language:?}, one call");
         let (reading, work) = testing::read(language, &one);
         assert!(!work.stopped, "{at}: {work:?}");
-        let count = |reading: &shellscope_code::Reading| {
+        let count = |reading: &shell_cassandra_code::Reading| {
             reading
                 .acts
                 .iter()

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a command line reads: the names it tests, unsets and reads again.
 
 use tree_sitter::Node;

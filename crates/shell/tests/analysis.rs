@@ -1,6 +1,6 @@
 //! Integration checks for the boundary between built-in extraction and extensions.
 
-use shellscope_shell::{
+use shell_cassandra_shell::{
     analyze_ops, analyze_ops_with, ArgView, Certainty, CommandRuleExt, Coverage, ExtOutcome,
     FileOp, OpKind, PathNormalizer, Paths, RuleMode, Shell, TargetPath, UnitView,
 };

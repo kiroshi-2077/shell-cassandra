@@ -5,7 +5,7 @@
 //! coverage to `Opaque` merely because the wrapper option is not in the
 //! effect-side option table.
 
-use shellscope_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
+use shell_cassandra_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
 
 fn paths() -> Paths {
     Paths::new("/work", "/home/local", ["/work"])

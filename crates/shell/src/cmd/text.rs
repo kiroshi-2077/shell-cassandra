@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Reading the text of a cmd command: unquoted operators, carets, variables
 //! and escapes.
 

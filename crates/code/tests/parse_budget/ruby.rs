@@ -1,9 +1,9 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Ruby that the grammar scanner cannot hold is not read.
 
-use shellscope_code::testing::Work;
-use shellscope_code::Language::Ruby;
-use shellscope_code::{testing, Understanding};
+use shell_cassandra_code::testing::Work;
+use shell_cassandra_code::Language::Ruby;
+use shell_cassandra_code::{testing, Understanding};
 
 use crate::common::shown;
 
@@ -68,7 +68,7 @@ pub(super) fn ruby_past_what_tree_sitter_ruby_s_scanner_holds_is_not_read() {
             "{at}: {work:?}"
         );
         assert_eq!(
-            shellscope_code::understand(Ruby, &code),
+            shell_cassandra_code::understand(Ruby, &code),
             Understanding::NotUnderstood,
             "{at}"
         );
@@ -161,11 +161,11 @@ pub(super) fn ruby_that_took_the_grammar_s_scanner_to_its_abort_is_not_read() {
                     "{at}: {raw:?}"
                 );
                 assert_eq!(
-                    shellscope_code::understand(Ruby, &code),
+                    shell_cassandra_code::understand(Ruby, &code),
                     Understanding::NotUnderstood,
                     "{at}"
                 );
-                assert!(!shellscope_code::parses(Ruby, &code), "{at}");
+                assert!(!shell_cassandra_code::parses(Ruby, &code), "{at}");
             }
         })
         .unwrap()

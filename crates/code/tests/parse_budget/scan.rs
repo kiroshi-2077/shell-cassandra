@@ -1,8 +1,8 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Code the scan of the text refuses or counts: its depth, its length, odd spaces, strings and comments.
 
-use shellscope_code::Language::{JavaScript, Perl, Python, Ruby};
-use shellscope_code::{testing, Language, MAX_TREE_DEPTH};
+use shell_cassandra_code::Language::{JavaScript, Perl, Python, Ruby};
+use shell_cassandra_code::{testing, Language, MAX_TREE_DEPTH};
 
 use crate::common::shown;
 

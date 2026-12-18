@@ -25,10 +25,12 @@ long cwd is `/` followed by 2,047 `d/` segments and a final `d` (4,096 bytes);
 the alias is 4,096 `a` characters.
 
 Measured 2026-12-18 on macOS arm64 (`aarch64-apple-darwin`) with Rust 1.99.1,
-using `cargo build --release -p shellscope-cli --locked` (`shellscope 0.4.0`).
-Each case ran five times and produced byte-identical output. Peak RSS is the
-median `maximum resident set size` that `/usr/bin/time -l` reported for the
-`shellscope` child process.
+for the v1 preview before the project was renamed from Shellscope to Shell
+Cassandra, using the then-current `shellscope 0.4.0` binary. The rename changes
+no report bytes: `shell-cassandra 0.4.0` reproduces the same outputs, and the
+reproduction commands below use the new name. Each case ran five times and
+produced byte-identical output. Peak RSS is the median `maximum resident set
+size` that `/usr/bin/time -l` reported for the measured child process.
 
 | Case | Synthetic context | Input command | Output JSON | Output / input | Ops | Coverage | Peak RSS (median) |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
@@ -49,8 +51,8 @@ LF (`}\n`). `schema_version` is 1, `coverage` is `complete`, `unknown_units` is
 exactly `<cwd>/<operand>`; SSH targets are
 `{"type":"dynamic","raw":"<operand>","cwd":null}` with executor
 `{"type":"ssh","host":"<alias>","user":null,"port":null}`. Unit counts are 1,
-1 and 2. All timed runs exited 0; a plain run without `time` confirmed that
-Shellscope's own stderr is empty. No truncation was observed.
+1 and 2. All timed runs exited 0; a plain run without `time` confirmed that the
+binary's own stderr is empty. No truncation was observed.
 
 The long-cwd target path (`cwd` + `/` + operand) occurs 2,000 times in the JSON
 and accounts for 8,200,893 of the 8,522,961 bytes (96.2%). The SSH alias occurs
@@ -133,7 +135,7 @@ From the repository root on macOS, the inputs and timing can be reproduced
 with:
 
 ```sh
-cargo build --release -p shellscope-cli --locked
+cargo build --release -p shell-cassandra-cli --locked
 python3 - <<'PY'
 import json, re, statistics, subprocess
 
@@ -152,7 +154,7 @@ for name, cwd, text in cases:
     values = []
     for _ in range(5):
         run = subprocess.run(
-            ["/usr/bin/time", "-l", "target/release/shellscope", "analyze",
+            ["/usr/bin/time", "-l", "target/release/shell-cassandra", "analyze",
              "--shell", "posix", "--cwd", cwd, "--stdin"],
             input=command, capture_output=True, check=True)
         values.append(int(rss_re.search(run.stderr.decode()).group(1)))

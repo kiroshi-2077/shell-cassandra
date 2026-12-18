@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a call to a JavaScript name does, and the modules and globals that tell which.
 
 use crate::analysis::FileOp;

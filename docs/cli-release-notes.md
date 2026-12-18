@@ -1,4 +1,4 @@
-# Shellscope CLI v1 release notes
+# Shell Cassandra CLI v1 release notes
 
 **Status: local developer preview.** This document records the CLI v1 preview
 scope, tested platform, resource policy and known limits.
@@ -13,7 +13,7 @@ version, but other toolchains have not been tested yet.
 
 ## What the preview provides
 
-- `shellscope analyze` reads one command from `--command TEXT` or `--stdin`,
+- `shell-cassandra analyze` reads one command from `--command TEXT` or `--stdin`,
   accepts `--shell posix|powershell|cmd`, `--cwd`, `--home`, repeatable
   `--workspace` and `--pretty`, and writes one `schema_version` 1 JSON object.
   See the [CLI v1 protocol](cli.md) for the full contract and examples.
@@ -23,8 +23,8 @@ version, but other toolchains have not been tested yet.
   caller-supplied values; inputs and reports can still contain secrets, so
   prefer `--stdin` for sensitive input.
 - CLI v1 calls the built-in analyzer only. YAML rules are library-only through
-  `shellscope-shell`'s `analyze_ops_with` and the `shellscope-ops-yaml` registry.
-- The `shellscope-cli` package version is 0.4.0, independent of the JSON
+  `shell-cassandra-shell`'s `analyze_ops_with` and the `shell-cassandra-ops-yaml` registry.
+- The `shell-cassandra-cli` package version is 0.4.0, independent of the JSON
   `schema_version` (1).
 
 ## Known engine limitations
@@ -64,7 +64,7 @@ input and report as sensitive.
 
 ## Versioning and distribution
 
-The workspace and `shellscope-cli` package version is 0.4.0 (`publish = false`)
+The workspace and `shell-cassandra-cli` package version is 0.4.0 (`publish = false`)
 and the JSON protocol `schema_version` is 1. Build from source with
-`cargo build --release --locked -p shellscope-cli`; prebuilt binaries and
+`cargo build --release --locked -p shell-cassandra-cli`; prebuilt binaries and
 crates.io packages are not published for this preview.

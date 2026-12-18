@@ -1,7 +1,7 @@
 //! Independent consistency suite: direct engine report versus CLI JSON.
 //!
 //! Each corpus case builds the same `Paths` the CLI context would build, calls
-//! `shellscope_shell::analyze_ops` directly, maps the returned `OpsReport` to
+//! `shell_cassandra_shell::analyze_ops` directly, maps the returned `OpsReport` to
 //! the documented schema v1 wire shape with the local mapping below, and
 //! compares that value with the JSON printed by the real binary. Hand-written
 //! canonical values (the two documented examples, a plain `rm` and a plain
@@ -21,7 +21,7 @@ use std::path::Path;
 
 use common::*;
 use serde_json::{json, Value};
-use shellscope_shell::{
+use shell_cassandra_shell::{
     analyze_ops, ArgView, Certainty, Coverage, Executor, FileOp, OpKind, OpsReport, Paths,
     PipelineStage, Shell, TargetPath, UnitView, UnknownUnit,
 };

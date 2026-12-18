@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The variables a command sets by name, such as `Set-Variable -Name`, and
 //! the names in `$x` text.
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a call to a qualified name does, and the modules and names that tell which.
 
 use crate::analysis::FileOp;

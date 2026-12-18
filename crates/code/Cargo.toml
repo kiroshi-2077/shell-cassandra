@@ -1,6 +1,6 @@
-# Modified for Shellscope from milo-guards. See NOTICE.
+# Modified for Shell Cassandra from milo-guards. See NOTICE.
 [package]
-name = "shellscope-code"
+name = "shell-cassandra-code"
 description = "Reads Python, JavaScript, Ruby and Perl code and says what it is certain to do to files and what it runs, or that it does not understand it."
 version.workspace = true
 authors.workspace = true
@@ -49,4 +49,4 @@ ts-parser-perl = { workspace = true, optional = true }
 [dev-dependencies]
 # This crate with `__testing` on, so every build of its tests reads the count
 # of the work its parses do (`tests/parse_budget.rs`).
-shellscope-code = { path = ".", features = ["__testing"] }
+shell-cassandra-code = { path = ".", features = ["__testing"] }

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The directories against which shell commands and paths are statically resolved.
 
 use std::path::PathBuf;

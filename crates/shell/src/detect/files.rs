@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The rules about files: what a line deletes, moves, copies and writes.
 
 use super::{certutil_writes, Checker};

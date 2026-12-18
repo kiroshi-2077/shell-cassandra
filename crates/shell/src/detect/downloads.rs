@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The rules about what a line downloads: `curl` and `wget` writing a file,
 //! `certutil`, and the addresses they fetch.
 

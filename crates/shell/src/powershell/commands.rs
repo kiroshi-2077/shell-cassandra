@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Reading a command: its name, what it downloads, the variables it sets
 //! and the files it reads.
 

@@ -1,9 +1,9 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Code the reader does not read for an error, or for the stars and slashes its grammar cannot take.
 
-use shellscope_code::testing::Work;
-use shellscope_code::Language::{JavaScript, Python, Ruby};
-use shellscope_code::{testing, Language, Understanding};
+use shell_cassandra_code::testing::Work;
+use shell_cassandra_code::Language::{JavaScript, Python, Ruby};
+use shell_cassandra_code::{testing, Language, Understanding};
 
 use crate::common::shown;
 
@@ -126,7 +126,7 @@ pub(super) fn refused(code: &str, at: &str) {
     let (understood, asked) = testing::understand(Python, code);
     assert_eq!(understood, Understanding::NotUnderstood, "{at}");
     assert_eq!(asked.reports, 0, "{at}: {asked:?}");
-    assert!(!shellscope_code::parses(Python, code), "{at}");
+    assert!(!shell_cassandra_code::parses(Python, code), "{at}");
 }
 
 #[test]

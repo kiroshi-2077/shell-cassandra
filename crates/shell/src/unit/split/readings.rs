@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Which reading of a command the units being added are: as written, with its
 //! brace lists spelled out, or with the values of variables.
 

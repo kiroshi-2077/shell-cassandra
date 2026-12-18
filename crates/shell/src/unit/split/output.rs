@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What the walk collects of a line besides its units: loops' bindings,
 //! reads, writes and parse notices.
 

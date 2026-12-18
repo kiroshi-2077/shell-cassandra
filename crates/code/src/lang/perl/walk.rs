@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The walk over the syntax tree and the statements it meets.
 
 use tree_sitter::Node;

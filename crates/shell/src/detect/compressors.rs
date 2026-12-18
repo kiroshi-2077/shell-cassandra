@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The rule about compressors: `gzip x` writes `x.gz` and deletes `x`, so a
 //! compressor run on a file deletes that file and writes the one it makes,
 //! and both are judged where they land, as `rm` judges what it deletes and

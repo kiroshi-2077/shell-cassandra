@@ -1,7 +1,9 @@
 //! Compiled YAML rules, predicate matching, and [`FileOp`] generation.
 
 use globset::{Glob, GlobSet, GlobSetBuilder};
-use shellscope_shell::{ArgView, Certainty, FileOp, OpKind, PathNormalizer, RuleMode, UnitView};
+use shell_cassandra_shell::{
+    ArgView, Certainty, FileOp, OpKind, PathNormalizer, RuleMode, UnitView,
+};
 
 use crate::extractor::{extract_kv_prefixes, ParsedArgs};
 use crate::schema::{

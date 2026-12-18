@@ -1,7 +1,7 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Code an interpreter is given inline: `python3 -c`, `node -e`, a
 //! here-document fed to `python3 -`. The code itself is read by
-//! `shellscope-code`, with the language's own tree-sitter grammar; what it
+//! `shell-cassandra-code`, with the language's own tree-sitter grammar; what it
 //! does to files and what it runs comes out in the units and paths the rules
 //! already read, so no rule learns a language.
 //!
@@ -13,8 +13,8 @@
 //! feature; without it `off` says every inline line is `unknown`.
 
 #[cfg(feature = "inline")]
-use shellscope_code::{is_data_url, is_foreign_module};
-use shellscope_core::spelling::glob;
+use shell_cassandra_code::{is_data_url, is_foreign_module};
+use shell_cassandra_core::spelling::glob;
 
 use crate::unit::Arg;
 use crate::{launch, program};
@@ -29,7 +29,7 @@ pub(crate) use apply::{apply_all, apply_input};
 #[cfg(not(feature = "inline"))]
 pub(crate) use off::{apply_all, apply_input, is_data_url, is_foreign_module, Language};
 #[cfg(feature = "inline")]
-pub(crate) use shellscope_code::Language;
+pub(crate) use shell_cassandra_code::Language;
 
 /// The language of the code a program runs, by its name. TypeScript is read
 /// with the JavaScript grammar: what it does not parse is not read whole.
@@ -83,7 +83,7 @@ pub(crate) struct Code {
     /// Whether the code is all the interpreter is given: its flag and one
     /// piece of code written whole on the line, no other option and no
     /// argument. A line is only safe for code read whole (see
-    /// `shellscope_code::understand`).
+    /// `shell_cassandra_code::understand`).
     pub(crate) plain: bool,
     /// Whether the interpreter may be Python 2 (`python2`, and `python`,
     /// which is Python 2 on some systems), which has only `sys` and `errno`

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The programs that copy to or from another machine or a bucket (`scp`, `rsync`, `rclone`, the
 //! cloud copiers): their options that take a value and the operands left.
 

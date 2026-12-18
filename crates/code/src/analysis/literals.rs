@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a literal in the code stands for: environment names, modes, signals and the modules a load names.
 
 use super::paths::shorten;

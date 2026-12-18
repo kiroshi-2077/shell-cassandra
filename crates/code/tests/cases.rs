@@ -1,11 +1,11 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The runner of the case files in `tests/cases`: what a case says, every
 //! case it refuses and every wrong answer it names by file and line, that
 //! each case file is checked by the test file of its name, and that no case
 //! repeats another across files. `dump` prints every case, one to a line:
 //!
 //! ```text
-//! cargo test -p shellscope-code --all-features --test cases -- --ignored --nocapture dump
+//! cargo test -p shell-cassandra-code --all-features --test cases -- --ignored --nocapture dump
 //! ```
 
 #![allow(

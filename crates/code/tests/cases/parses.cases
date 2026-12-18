@@ -1,4 +1,4 @@
-# Modified for Shellscope from milo-guards. See NOTICE.
+# Modified for Shell Cassandra from milo-guards. See NOTICE.
 # Which code parses whole (`parses`): its grammar reads it with no error, as
 # `read` reads it. Code that does not parse is still read for what it does;
 # a caller asks this to tell it from code it parses but does not follow.

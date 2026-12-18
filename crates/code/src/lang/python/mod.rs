@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Inline Python: the calls that delete, write, move and run, with the
 //! paths they name, found with tree-sitter-python.
 

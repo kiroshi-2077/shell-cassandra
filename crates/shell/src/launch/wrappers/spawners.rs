@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! `xargs` and `tmux`: programs that start commands from their arguments or
 //! their input.
 

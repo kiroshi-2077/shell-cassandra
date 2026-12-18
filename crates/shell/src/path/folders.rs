@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Tilde user-home expansion (`~alice/path`) spelling helper.
 
 use super::stack_name;

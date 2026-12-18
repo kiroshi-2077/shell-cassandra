@@ -1,8 +1,8 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Ways of reading the same code that are merged, and held within the bounds of a parse.
 
-use shellscope_code::Language::{JavaScript, Python};
-use shellscope_code::{testing, Budget, Language};
+use shell_cassandra_code::Language::{JavaScript, Python};
+use shell_cassandra_code::{testing, Budget, Language};
 
 use crate::common::shown;
 

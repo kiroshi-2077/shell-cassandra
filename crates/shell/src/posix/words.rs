@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Reading a word into the text the shell would give a program: quotes,
 //! escapes, tildes, expansions and the words a brace or a glob spells out.
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Path values and partially-known string prefixes built from source text.
 
 use crate::parse::Arg;

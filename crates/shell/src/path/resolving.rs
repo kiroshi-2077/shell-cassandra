@@ -1,9 +1,9 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Resolving a path text against the working folder into an absolute [`PathBuf`].
 
 use std::path::PathBuf;
 
-use shellscope_core::Spelling;
+use shell_cassandra_core::Spelling;
 
 use super::{brace_list, device, flavour, in_temp, start, Dots, Linked, ShellResolver, Start};
 use crate::Shell;

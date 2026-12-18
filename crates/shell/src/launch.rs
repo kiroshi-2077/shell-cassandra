@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Adding a unit to a split: the wrappers in front of a program come off
 //! (`sudo rm` is `rm`, run as root), and a program started with a script
 //! (`bash -c`, `cmd /c`, `powershell -Command`, `eval`, `trap`,

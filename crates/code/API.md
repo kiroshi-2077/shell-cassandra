@@ -1,6 +1,6 @@
-# `shellscope-code` 公共 API 文档
+# `shell-cassandra-code` 公共 API 文档
 
-本文档梳理 `shellscope-code`（路径：`shellscope/crates/code`）对外暴露的全部公共 API。重构后所有内部实现模块（`parse`、`scan`、`analysis`、`lang`、`strict`）均为私有，仅在 crate 根部统一导出下述接口；所有返回值的公开函数均带有 `#[must_use]`。
+本文档梳理 `shell-cassandra-code`（路径：`crates/code`）对外暴露的全部公共 API。重构后所有内部实现模块（`parse`、`scan`、`analysis`、`lang`、`strict`）均为私有，仅在 crate 根部统一导出下述接口；所有返回值的公开函数均带有 `#[must_use]`。
 
 ---
 
@@ -10,7 +10,7 @@
 | --- | :---: | --- |
 | `ruby` | 是 | 启用 `tree-sitter-ruby` 解析 Ruby 代码。关闭时 `Language::Ruby` 仍存在，但采取保守降级：`read` 仅返回 `Act::Unread`、`understand` 返回 `NotUnderstood`、`parses` 返回 `false`、`refusal` 返回 `None`。 |
 | `perl` | 是 | 启用 `ts-parser-perl` 解析 Perl 代码。关闭时的降级行为同 `ruby`。 |
-| `__testing` | 否 | 内部测试专用开关（`#[doc(hidden)]`，不属于 SemVer 承诺范围），开启后暴露 `shellscope_code::testing` 模块。 |
+| `__testing` | 否 | 内部测试专用开关（`#[doc(hidden)]`，不属于 SemVer 承诺范围），开启后暴露 `shell_cassandra_code::testing` 模块。 |
 
 ---
 
@@ -246,7 +246,7 @@ pub struct Budget { /* private fields */ }
 
 ## 6. 工作区内调用情况速览
 
-在当前工作区中，`shellscope-shell` 实际消费了以下公开接口：
+在当前工作区中，`shell-cassandra-shell` 实际消费了以下公开接口：
 
 - **类型与常量**：`Budget`、`Language`、`Act`、`Arg`、`Understanding`（`../shell/src/unit/split/work.rs`、`../shell/src/inline/mod.rs`、`../shell/src/inline/apply.rs`）；单测中校验 `MAX_DEPTH`、`MAX_TREE_DEPTH`、`MAX_LEN` 与 `read`。
 - **预算方法**：`Budget::new`、`Budget::read`、`Budget::understand`、`Budget::understand_python2`（`../shell/src/inline/apply.rs`）。

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The options of `cargo`, `sort`, `less`, `fd` and `rg` that run a command
 //! or name a file.
 

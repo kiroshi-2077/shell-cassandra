@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Git's own options, the commands its options run, and the command
 //! `git submodule foreach` runs in each submodule.
 

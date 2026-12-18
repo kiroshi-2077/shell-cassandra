@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The archivers other than `tar`, `zip`, `unzip`, `7z`, `Expand-Archive`
 //! and `Compress-Archive`, read for the folder they fill: `cpio -i` (`-D`)
 //! and `cpio -p`, `ditto -x`, `pax -r` and `pax -rw`, `unrar x` and `rar

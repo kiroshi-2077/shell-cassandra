@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The shapes of code that cost most at the length limit, as the review of
 //! `MAX_LEN` found them, which the timing, the memory and the counts of the
 //! reader's tests read at the same lengths: a chain of calls named again
@@ -12,7 +12,7 @@
 
 #![allow(dead_code, unreachable_pub)]
 
-use shellscope_code::Language::{self, JavaScript, Perl, Python, Ruby};
+use shell_cassandra_code::Language::{self, JavaScript, Perl, Python, Ruby};
 
 /// `unit` repeated between `head` and `tail` to fill `size` bytes.
 pub fn fit(head: &str, unit: &str, tail: &str, size: usize) -> String {

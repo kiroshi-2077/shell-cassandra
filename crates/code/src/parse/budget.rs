@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Work budgets, length and depth limits, and call arguments.
 
 use std::cell::{Cell, RefCell};

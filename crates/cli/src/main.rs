@@ -1,4 +1,4 @@
-//! Shellscope CLI process boundary. See docs/cli.md for the wire contract.
+//! Shell Cassandra CLI process boundary. See docs/cli.md for the wire contract.
 
 mod args;
 mod error;
@@ -22,7 +22,7 @@ fn main() -> ExitCode {
     match run(Cli::try_parse(), io::stdin().lock(), io::stdout().lock()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
-            let _ = writeln!(io::stderr().lock(), "shellscope: {error}");
+            let _ = writeln!(io::stderr().lock(), "shell-cassandra: {error}");
             error.exit_code()
         }
     }
@@ -54,7 +54,7 @@ fn run(
         // Parser errors may include arbitrary argv values, even command text.
         Err(_) => {
             return Err(CliError::Usage(
-                "invalid arguments, see shellscope analyze --help",
+                "invalid arguments, see shell-cassandra analyze --help",
             ))
         }
     };
@@ -92,10 +92,10 @@ mod tests {
     )]
     fn help_and_version_are_text_on_stdout_without_reading_stdin() {
         let invocations: &[&[&str]] = &[
-            &["shellscope", "--help"],
-            &["shellscope", "--version"],
-            &["shellscope", "analyze", "--help"],
-            &["shellscope", "analyze", "--version"],
+            &["shell-cassandra", "--help"],
+            &["shell-cassandra", "--version"],
+            &["shell-cassandra", "analyze", "--help"],
+            &["shell-cassandra", "analyze", "--version"],
         ];
         for argv in invocations {
             let consumed = Rc::new(Cell::new(0));
@@ -110,10 +110,10 @@ mod tests {
                 "{argv:?} output is not newline-terminated"
             );
             if argv.contains(&"--help") {
-                assert!(text.contains("Usage: shellscope"), "{argv:?}: {text}");
+                assert!(text.contains("Usage: shell-cassandra"), "{argv:?}: {text}");
             } else {
                 assert!(text.contains(env!("CARGO_PKG_VERSION")), "{argv:?}: {text}");
-                assert!(text.starts_with("shellscope"), "{argv:?}: {text}");
+                assert!(text.starts_with("shell-cassandra"), "{argv:?}: {text}");
             }
         }
     }
@@ -122,7 +122,7 @@ mod tests {
     fn a_command_analysis_never_reads_stdin() {
         let consumed = Rc::new(Cell::new(0));
         let mut stdout = Vec::new();
-        let cli = parse(&["shellscope", "analyze", "--command", "cat a"]);
+        let cli = parse(&["shell-cassandra", "analyze", "--command", "cat a"]);
         run(cli, counting_reader(&consumed, 8), &mut stdout).unwrap();
         assert_eq!(consumed.get(), 0);
         let value: serde_json::Value = serde_json::from_slice(&stdout).unwrap();
@@ -134,7 +134,12 @@ mod tests {
     fn malformed_arguments_become_a_fixed_usage_diagnostic() {
         let mut stdout = Vec::new();
         let error = run(
-            parse(&["shellscope", "analyze", "--unknown", "synthetic-secret"]),
+            parse(&[
+                "shell-cassandra",
+                "analyze",
+                "--unknown",
+                "synthetic-secret",
+            ]),
             io::empty(),
             &mut stdout,
         )
@@ -142,7 +147,7 @@ mod tests {
         assert!(matches!(error, CliError::Usage(_)));
         assert_eq!(
             error.to_string(),
-            "invalid arguments, see shellscope analyze --help"
+            "invalid arguments, see shell-cassandra analyze --help"
         );
         assert!(!error.to_string().contains("synthetic-secret"));
         assert!(stdout.is_empty());
@@ -151,7 +156,7 @@ mod tests {
     #[test]
     fn a_read_failure_is_a_runtime_error_with_no_json() {
         let mut stdout = Vec::new();
-        let cli = parse(&["shellscope", "analyze", "--stdin"]);
+        let cli = parse(&["shell-cassandra", "analyze", "--stdin"]);
         let error = run(cli, FailingReader, &mut stdout).unwrap_err();
         assert!(matches!(error, CliError::Runtime(_)));
         assert!(stdout.is_empty());
@@ -159,14 +164,14 @@ mod tests {
 
     #[test]
     fn a_write_failure_is_an_output_error() {
-        let cli = parse(&["shellscope", "analyze", "--command", "cat a"]);
+        let cli = parse(&["shell-cassandra", "analyze", "--command", "cat a"]);
         let error = run(cli, io::empty(), FailingWriter).unwrap_err();
         assert!(matches!(error, CliError::Output));
     }
 
     #[test]
     fn a_flush_failure_is_an_output_error() {
-        let cli = parse(&["shellscope", "analyze", "--command", "cat a"]);
+        let cli = parse(&["shell-cassandra", "analyze", "--command", "cat a"]);
         let mut writer = FlushFails { bytes: Vec::new() };
         let error = run(cli, io::empty(), &mut writer).unwrap_err();
         assert!(matches!(error, CliError::Output));

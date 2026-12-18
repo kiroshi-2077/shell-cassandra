@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! JavaScript code that changes the environment or a global member.
 
 use tree_sitter::Node;

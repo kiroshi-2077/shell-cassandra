@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! A rename or a link: the new name of each source, and where a write through a link lands.
 
 use crate::detect::Checker;

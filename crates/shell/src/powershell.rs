@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Splitting a PowerShell line with tree-sitter-powershell, PowerShell's
 //! aliases, and how a cmdlet's parameters are read.
 

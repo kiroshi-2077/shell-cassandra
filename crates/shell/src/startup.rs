@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Shell variables whose value a shell runs later: `PS4` (expanded, with
 //! command substitution, each time `set -x` prints a trace line), `PS0`,
 //! `PS1` and `PS2` (the prompts, expanded the same way each time an

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The programs that run a command or a script of their own through an option
 //! or an operand: `aria2c`, `install --strip-program`, `mapfile`, `faketime`,
 //! `bwrap`, `proot`, `man` and `fzf`.

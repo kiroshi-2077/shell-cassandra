@@ -4,7 +4,7 @@
 //! operands are files. `log`, `diff` and `show` keep their bare operands
 //! ambiguous and unchanged. `ls-files --exclude-per-directory=FILE` reads FILE.
 
-use shellscope_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
+use shell_cassandra_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
 
 fn paths() -> Paths {
     Paths::new("/work", "/home/me", ["/work"])

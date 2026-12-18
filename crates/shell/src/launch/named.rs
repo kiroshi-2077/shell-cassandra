@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The commands a program runs that the line names in a variable it sets or
 //! in an option, beside what the program does itself: `GIT_SSH_COMMAND='…'
 //! git fetch`, `PAGER='…' git log`, `ssh -o ProxyCommand='…' host`, `git

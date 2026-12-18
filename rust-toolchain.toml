@@ -1,4 +1,4 @@
-# Modified for Shellscope from milo-guards. See NOTICE.
+# Modified for Shell Cassandra from milo-guards. See NOTICE.
 # Cargo.toml separately declares the minimum Rust version.
 [toolchain]
 channel = "1.99.1"

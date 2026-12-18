@@ -1,8 +1,8 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Perl that the grammar scanner cannot hold is not read.
 
-use shellscope_code::testing;
-use shellscope_code::Language::Perl;
+use shell_cassandra_code::testing;
+use shell_cassandra_code::Language::Perl;
 
 use crate::common::shown;
 
@@ -48,10 +48,10 @@ pub(super) fn perl_past_what_ts_parser_perl_s_scanner_holds_is_not_read() {
         assert_eq!(shown(&reading.acts), "remove /home/me", "{at}");
         assert!(!work.stopped && work.handed > 0, "{at}: {work:?}");
         assert_eq!(work.marks, 0, "{at}: {work:?}");
-        assert!(shellscope_code::parses(Perl, &within), "{at}");
+        assert!(shell_cassandra_code::parses(Perl, &within), "{at}");
         let work = not_parsed(Perl, &past, at);
         assert!(work.marks > 0, "{at}: {work:?}");
-        assert!(!shellscope_code::parses(Perl, &past), "{at}");
+        assert!(!shell_cassandra_code::parses(Perl, &past), "{at}");
     }
     for (at, code) in [
         ("a quoted word past the scanner's", quoted(&"B".repeat(300))),
@@ -100,7 +100,7 @@ pub(super) fn perl_that_holds_a_blank_the_libraries_class_differently_is_not_rea
             let at = format!("{blank:?} in {code:?}");
             not_parsed(Perl, &code, &at);
             assert_eq!(
-                shellscope_code::refusal(Perl, &code),
+                shell_cassandra_code::refusal(Perl, &code),
                 Some("holds a character that some systems read as a space"),
                 "{at}"
             );
@@ -111,6 +111,10 @@ pub(super) fn perl_that_holds_a_blank_the_libraries_class_differently_is_not_rea
         let (reading, work) = testing::read(Perl, &code);
         assert_eq!(shown(&reading.acts), "remove /home/me", "{plain:?}");
         assert!(!work.stopped, "{plain:?}: {work:?}");
-        assert_eq!(shellscope_code::refusal(Perl, &code), None, "{plain:?}");
+        assert_eq!(
+            shell_cassandra_code::refusal(Perl, &code),
+            None,
+            "{plain:?}"
+        );
     }
 }

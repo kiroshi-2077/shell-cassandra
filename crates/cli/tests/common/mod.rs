@@ -28,7 +28,7 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 
 /// Path of the Cargo-built binary under test.
-const BIN: &str = env!("CARGO_BIN_EXE_shellscope");
+const BIN: &str = env!("CARGO_BIN_EXE_shell-cassandra");
 
 /// Default wall-clock limit for one CLI invocation in this harness.
 pub const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
@@ -118,7 +118,7 @@ pub fn invoke_os(args: &[OsString], input: &[u8]) -> io::Result<Output> {
 
 /// Run a successful analysis request and parse its single JSON value.
 pub fn run_json(args: &[&str], input: &[u8]) -> Value {
-    let output = invoke(args, input).expect("spawn shellscope");
+    let output = invoke(args, input).expect("spawn shell-cassandra");
     assert_success(&output);
     parse_json(&output.stdout)
 }
@@ -156,7 +156,7 @@ pub fn assert_usage(output: &Output) {
     );
     let stderr = std::str::from_utf8(&output.stderr).expect("stderr must be UTF-8");
     assert!(
-        stderr.starts_with("shellscope: "),
+        stderr.starts_with("shell-cassandra: "),
         "stderr has no diagnostic prefix: {stderr:?}"
     );
     assert!(
@@ -205,10 +205,10 @@ pub fn at<'a>(value: &'a Value, path: &str) -> &'a Value {
 /// a regression fails the test quickly instead of hanging it.
 pub fn invoke_holding_stdin(args: &[&str]) -> Output {
     let timeout = Duration::from_secs(10);
-    match invoke_holding_stdin_outcome(args, timeout).expect("spawn shellscope") {
+    match invoke_holding_stdin_outcome(args, timeout).expect("spawn shell-cassandra") {
         RunOutcome::Exited(output) => output,
         RunOutcome::TimedOut { pid } => {
-            panic!("shellscope process {pid} did not exit while stdin stayed open")
+            panic!("shell-cassandra process {pid} did not exit while stdin stayed open")
         }
     }
 }
@@ -252,10 +252,10 @@ pub fn invoke_with_closed_stdout(args: &[&str], input: &[u8]) -> Output {
         timeout,
         close_stdout: true,
     };
-    match run(spec).expect("spawn shellscope") {
+    match run(spec).expect("spawn shell-cassandra") {
         RunOutcome::Exited(output) => output,
         RunOutcome::TimedOut { pid } => {
-            panic!("shellscope process {pid} did not exit after its stdout was closed")
+            panic!("shell-cassandra process {pid} did not exit after its stdout was closed")
         }
     }
 }
@@ -269,7 +269,7 @@ fn expect_exit(outcome: RunOutcome, timeout: Duration) -> io::Result<Output> {
         RunOutcome::Exited(output) => Ok(output),
         RunOutcome::TimedOut { pid } => Err(io::Error::new(
             io::ErrorKind::TimedOut,
-            format!("shellscope process {pid} did not exit within {timeout:?}"),
+            format!("shell-cassandra process {pid} did not exit within {timeout:?}"),
         )),
     }
 }
@@ -402,7 +402,10 @@ impl TempDir {
     pub fn new(label: &str) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let sequence = NEXT.fetch_add(1, Ordering::Relaxed);
-        let preferred = format!("shellscope-cli-{}-{label}-{sequence}", std::process::id());
+        let preferred = format!(
+            "shell-cassandra-cli-{}-{label}-{sequence}",
+            std::process::id()
+        );
         Self::create_in(&std::env::temp_dir(), &preferred).expect("create temporary directory")
     }
 

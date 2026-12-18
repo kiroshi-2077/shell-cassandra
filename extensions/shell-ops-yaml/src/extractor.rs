@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use shellscope_shell::{ArgView, Shell};
+use shell_cassandra_shell::{ArgView, Shell};
 
 use crate::schema::OptionsSpec;
 

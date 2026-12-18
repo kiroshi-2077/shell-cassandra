@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! How a unit is added to the walk: stamped with where the line is, then the
 //! shell options, folders and environment it changes are noted.
 

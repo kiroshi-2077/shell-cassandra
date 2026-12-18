@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Ruby text that no context can hold, and the depth of what the raw scan reads.
 
 use super::heredoc::ruby_doc_end;

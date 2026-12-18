@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Whatever the code, reading it ends, never panics, gives the same answer
 //! twice, and never takes code it cannot read for understood.
 
@@ -6,12 +6,12 @@ mod common;
 
 use common::cases::What;
 use common::shown;
-use shellscope_code::testing::{
+use shell_cassandra_code::testing::{
     self, HANDED_BASE, HANDED_BYTES, LOGGED_WEIGHT, PIECE, QUIET_IN_ALL, REPORT_BASE, REPORT_BYTES,
     SELECTED_IN_ALL, TANGLE_BASE, WALK_BASE, WALK_BYTES,
 };
-use shellscope_code::Language::{self, JavaScript, Perl, Python, Ruby};
-use shellscope_code::{read, understand, Act, Understanding, MAX_LEN};
+use shell_cassandra_code::Language::{self, JavaScript, Perl, Python, Ruby};
+use shell_cassandra_code::{read, understand, Act, Understanding, MAX_LEN};
 
 /// Pieces of Python syntax, joined at random into code no parser expects.
 const PYTHON: [&str; 44] = [

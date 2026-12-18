@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The options of `aria2c` that name a file, run a program or say where a download goes.
 
 use super::attached_value;

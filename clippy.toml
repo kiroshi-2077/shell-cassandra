@@ -1,4 +1,4 @@
-# Modified for Shellscope from milo-guards. See NOTICE.
+# Modified for Shell Cassandra from milo-guards. See NOTICE.
 # Clippy reads the minimum supported Rust version from Cargo.toml.
 check-incompatible-msrv-in-tests = true
 

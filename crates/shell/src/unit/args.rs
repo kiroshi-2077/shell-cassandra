@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Readers of a unit's arguments: its flags, the values of its options, its
 //! operands and its switches.
 
@@ -535,7 +535,7 @@ pub(crate) fn is_switch(text: &str) -> bool {
 /// The names of the switches `text` is, in order (`/a:h/s/q` is `a`, `s` and
 /// `q`), when it is one by [`is_switch`]; `None` for a path.
 pub(crate) fn switch_names(text: &str) -> Option<Vec<&str>> {
-    use shellscope_core::{spelling, Flavour};
+    use shell_cassandra_core::{spelling, Flavour};
     let body = text.strip_prefix('/')?;
     if body.is_empty()
         || body.starts_with(['/', '\\'])

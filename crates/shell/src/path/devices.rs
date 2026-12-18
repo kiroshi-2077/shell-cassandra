@@ -1,7 +1,7 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The devices a path may name, and the brace lists it may spell.
 
-use shellscope_core::Place;
+use shell_cassandra_core::Place;
 
 use super::{flavour, start, Start};
 use crate::unit::Arg;
@@ -45,7 +45,7 @@ pub(crate) fn null_device(text: &str, shell: Shell) -> bool {
 
 /// A device a path names, by its spelling: the core's.
 pub(super) fn device(text: &str, shell: Shell) -> Option<Place> {
-    shellscope_core::spelling::device(text, flavour(shell))
+    shell_cassandra_core::spelling::device(text, flavour(shell))
 }
 
 /// Whether `text` holds a brace list: a `{` with a `,` before a later `}`.

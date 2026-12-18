@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The variables that name a command or a library a program runs
 //! (`GIT_SSH_COMMAND`, `LD_PRELOAD`, `CARGO_TARGET_*_RUNNER`).
 

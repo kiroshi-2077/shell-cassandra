@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The files `curl` and `wget` write besides the download: what they log, and
 //! the state they keep; and what `aria2c` runs, reads its options from and
 //! writes besides the download.

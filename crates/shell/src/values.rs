@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a POSIX line sets its variables to, for the places where bash reads a
 //! value again and runs what it holds: arithmetic (`$((x))`, `((x))`, `let`,
 //! the arithmetic tests of `[[ … ]]`, an array subscript, a variable with the

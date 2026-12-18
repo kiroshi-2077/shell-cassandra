@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The driver of the walk: how a line is split into units, parsed with the
 //! grammar of its shell and walked node by node.
 

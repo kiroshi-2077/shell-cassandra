@@ -1,10 +1,10 @@
-//! Integration tests for `shellscope-ops-yaml` declarative rule engine.
+//! Integration tests for `shell-cassandra-ops-yaml` declarative rule engine.
 
 use std::path::PathBuf;
 
-use shellscope_ops_yaml::schema::LoadError;
-use shellscope_ops_yaml::{RegistryConfig, YamlRuleRegistry};
-use shellscope_shell::{
+use shell_cassandra_ops_yaml::schema::LoadError;
+use shell_cassandra_ops_yaml::{RegistryConfig, YamlRuleRegistry};
+use shell_cassandra_shell::{
     analyze_ops_with, Certainty, Coverage, Executor, FileOp, OpKind, Paths, Shell, TargetPath,
 };
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The runners of a project's environment (`poetry run`, `conda run`,
 //! `mise exec`), the package managers' own ways of naming a command (`yarn
 //! workspace NAME`, `corepack pnpm`), the packages that run a command

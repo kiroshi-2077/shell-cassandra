@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Listing and brace-expansion spelling helpers for file operands.
 
 use std::borrow::Cow;

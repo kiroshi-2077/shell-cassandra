@@ -1,20 +1,20 @@
-# shellscope-ops-yaml
+# shell-cassandra-ops-yaml
 
-Extend [Shellscope](../../README.md) with rules for compilers, formatters
+Extend [Shell Cassandra](../../README.md) with rules for compilers, formatters
 and other commands. The [bundled YAML](rules/default.yaml) is loaded only
 when you create a registry and pass it to `analyze_ops_with`.
 
 ```toml
 [dependencies]
-shellscope-shell = { path = "../shellscope-public/crates/shell" }
-shellscope-ops-yaml = { path = "../shellscope-public/extensions/shell-ops-yaml" }
+shell-cassandra-shell = { path = "../shell-cassandra/crates/shell" }
+shell-cassandra-ops-yaml = { path = "../shell-cassandra/extensions/shell-ops-yaml" }
 ```
 
 ```rust
-use shellscope_ops_yaml::{RegistryConfig, YamlRuleRegistry};
-use shellscope_shell::{analyze_ops_with, OpKind, Paths, Shell};
+use shell_cassandra_ops_yaml::{RegistryConfig, YamlRuleRegistry};
+use shell_cassandra_shell::{analyze_ops_with, OpKind, Paths, Shell};
 
-fn main() -> Result<(), shellscope_ops_yaml::schema::LoadError> {
+fn main() -> Result<(), shell_cassandra_ops_yaml::schema::LoadError> {
     let registry = YamlRuleRegistry::default_builtin(RegistryConfig::default())?;
     let paths = Paths::new("/work", "/home/me", ["/work"]);
     let report = analyze_ops_with("clang -o app main.c", Shell::Posix, &paths, &registry);

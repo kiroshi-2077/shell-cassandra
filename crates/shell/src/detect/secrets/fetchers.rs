@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The files `curl` and `wget` read: the operands, the options that name a file and the
 //! variables they read from one.
 

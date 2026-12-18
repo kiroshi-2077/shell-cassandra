@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! `bun` and `deno`: their subcommands, the code they run inline, and the
 //! modules, tasks and scripts they are given.
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The lists of words a call's arguments make, and the bounds on them.
 
 use super::constants::MAX_CHOICES;

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! How far down a place a read reaches: a program that goes through every folder below the ones it
 //! is given.
 

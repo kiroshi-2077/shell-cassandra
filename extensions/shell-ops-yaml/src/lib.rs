@@ -1,17 +1,17 @@
-//! External `serde_yaml` declarative extension rule engine for [`shellscope_shell`].
+//! External `serde_yaml` declarative extension rule engine for [`shell_cassandra_shell`].
 //!
-//! Keeps `shellscope-shell` itself zero-I/O and free of YAML dependencies while
+//! Keeps `shell-cassandra-shell` itself zero-I/O and free of YAML dependencies while
 //! allowing callers to extend static file-operation extraction with custom CLI
 //! rules loaded from YAML strings, files, or `rules.d/` directories.
 //!
 //! # Example
 //! Load the bundled rules once and reuse the registry with
-//! [`shellscope_shell::analyze_ops_with`] for each command.
+//! [`shell_cassandra_shell::analyze_ops_with`] for each command.
 //!
 //! ```
-//! # fn main() -> Result<(), shellscope_ops_yaml::schema::LoadError> {
-//! use shellscope_shell::{analyze_ops_with, OpKind, Paths, Shell};
-//! use shellscope_ops_yaml::{RegistryConfig, YamlRuleRegistry};
+//! # fn main() -> Result<(), shell_cassandra_ops_yaml::schema::LoadError> {
+//! use shell_cassandra_shell::{analyze_ops_with, OpKind, Paths, Shell};
+//! use shell_cassandra_ops_yaml::{RegistryConfig, YamlRuleRegistry};
 //!
 //! let registry = YamlRuleRegistry::default_builtin(RegistryConfig::default())?;
 //! let paths = Paths::new("/work/app", "/home/me", ["/work/app"]);
@@ -29,7 +29,9 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use shellscope_shell::{CommandRuleExt, ExtOutcome, FileOp, PathNormalizer, RuleMode, UnitView};
+use shell_cassandra_shell::{
+    CommandRuleExt, ExtOutcome, FileOp, PathNormalizer, RuleMode, UnitView,
+};
 
 use crate::extractor::parse_args;
 use crate::matcher::{compile_rule, match_rule, run_rule_ops, CompiledRule, MatchOutcome};
@@ -42,7 +44,7 @@ pub const DEFAULT_RULES_YAML: &str = include_str!("../rules/default.yaml");
 /// Governance configuration for [`YamlRuleRegistry`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct RegistryConfig {
-    /// Whether YAML rules may declare `mode: override` to replace `shellscope-shell`
+    /// Whether YAML rules may declare `mode: override` to replace `shell-cassandra-shell`
     /// built-in operations for a command. Defaults to `false` so untrusted rule
     /// overlays cannot weaken built-in coverage.
     pub allow_override: bool,

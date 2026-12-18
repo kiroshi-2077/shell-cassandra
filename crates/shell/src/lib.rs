@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Static filesystem-operation analyzer for POSIX (`sh`, `bash`, `zsh`),
 //! PowerShell (`powershell`, `pwsh`), and Windows `cmd.exe` command lines.
 //!
@@ -6,7 +6,7 @@
 //! tree-sitter grammar, unwrap wrappers (`sudo`, `env`, `xargs`, `find -exec`),
 //! follow nested shells (`bash -c`, `eval`, `cmd /c`, `powershell -Command`),
 //! track working-directory changes (`cd`), and optionally decode inline scripts
-//! (`python3 -c`, `node -e`, `ruby -e`, `perl -e` via `shellscope-code`).
+//! (`python3 -c`, `node -e`, `ruby -e`, `perl -e` via `shell-cassandra-code`).
 //!
 //! Everything runs purely statically with zero filesystem or environment I/O:
 //! paths are resolved purely by spelling against the caller-supplied [`Paths`].
@@ -45,7 +45,7 @@ pub use ops::{
     ArgView, Certainty, CommandRuleExt, Coverage, Executor, ExtOutcome, FileOp, OpKind, OpsReport,
     PathNormalizer, PipelineStage, RuleMode, TargetPath, UnitView, UnknownUnit,
 };
-pub use shellscope_core::{Link, Links, Paths};
+pub use shell_cassandra_core::{Link, Links, Paths};
 
 /// The shell that runs the line, whose grammar splits it.
 ///

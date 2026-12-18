@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The one gate in front of the inline readers: whether a piece of code is
 //! read whole, so that a line with nothing found in it is safe.
 //!

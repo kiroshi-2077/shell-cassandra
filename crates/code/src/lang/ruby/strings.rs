@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The arguments and strings of a Ruby call, as the grammar and the language give them.
 
 use tree_sitter::Node;

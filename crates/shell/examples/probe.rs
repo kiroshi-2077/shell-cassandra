@@ -1,7 +1,7 @@
 //! Small developer probe for inspecting `OpsReport`s.
 //!
 //! ```sh
-//! cargo run -p shellscope-shell --example probe -- \
+//! cargo run -p shell-cassandra-shell --example probe -- \
 //!   --shell posix --cwd /work --home /home/local --workspace /work \
 //!   --command 'cat input > out'
 //! ```
@@ -20,7 +20,7 @@
 use std::env;
 use std::path::PathBuf;
 
-use shellscope_shell::{
+use shell_cassandra_shell::{
     analyze_ops, Certainty, Coverage, Executor, OpKind, OpsReport, Paths, Shell, TargetPath,
 };
 

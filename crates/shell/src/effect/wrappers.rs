@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Wrapper option classification (`sudo`, `env`, `nice`, `time`, `timeout`, `xargs`, etc.).
 
 use super::operands::dashed;

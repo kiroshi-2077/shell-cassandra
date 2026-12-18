@@ -1,13 +1,13 @@
-# Shellscope
+# Shell Cassandra
 
 [简体中文](README.zh-CN.md) · [CLI](docs/cli.md) · [Report format](docs/design/shell-operations.md) · [Contributing](CONTRIBUTING.md)
 
-Shellscope is a Rust library that predicts which files a shell command may
+Shell Cassandra is a Rust library that predicts which files a shell command may
 read or change. Give it a command line, a shell dialect and a directory
 context. It parses the text without running the command.
 
 For example, `ssh build 'cat /srv/status' > status.txt` involves two machines.
-From a working directory of `/work`, Shellscope reports both operations.
+From a working directory of `/work`, Shell Cassandra reports both operations.
 
 | Executor | Operation | Target |
 | --- | --- | --- |
@@ -15,26 +15,26 @@ From a working directory of `/work`, Shellscope reports both operations.
 | Local shell | Write | `/work/status.txt` |
 
 This distinction lets a review UI show where data comes from and where it
-will land. Shellscope does not connect to the host or check file contents.
+will land. Shell Cassandra does not connect to the host or check file contents.
 
-## Quick start: Shellscope CLI
+## Quick start: Shell Cassandra CLI
 
 Use [rustup](https://rustup.rs/) and a C compiler for the tree-sitter grammars.
 The repository pins Rust 1.99.1. Build the release binary from the checkout
 root in a POSIX shell and analyze a command:
 
 ```sh
-cargo build --release --locked -p shellscope-cli
-./target/release/shellscope analyze --shell posix --cwd /work \
+cargo build --release --locked -p shell-cassandra-cli
+./target/release/shell-cassandra analyze --shell posix --cwd /work \
   --command 'cat input.txt > output.txt'
 ```
 
-The single-quoted command reaches Shellscope as one literal argument, without
+The single-quoted command reaches Shell Cassandra as one literal argument, without
 outer-shell expansion. For stdin, use a quoted `printf` literal:
 
 ```sh
 printf '%s' 'cat input.txt > output.txt' | \
-  ./target/release/shellscope analyze --shell posix --cwd /work --stdin
+  ./target/release/shell-cassandra analyze --shell posix --cwd /work --stdin
 ```
 
 Both print the same compact JSON object; add `--pretty` to indent it. The
@@ -53,9 +53,9 @@ commands, operands, expressions, hostnames and nested scripts; prefer stdin for
 sensitive input to keep it out of argv.
 
 CLI v1 uses the built-in analyzer only and does not load YAML rules. YAML rules
-are library-only: pass the `shellscope-ops-yaml` registry to
-`shellscope-shell`'s `analyze_ops_with`. The `shellscope-cli` package version
-is 0.4.0 (`shellscope --version`), independent of the JSON `schema_version`
+are library-only: pass the `shell-cassandra-ops-yaml` registry to
+`shell-cassandra-shell`'s `analyze_ops_with`. The `shell-cassandra-cli` package version
+is 0.4.0 (`shell-cassandra --version`), independent of the JSON `schema_version`
 (1). CLI v1 is a local developer preview; see the
 [CLI release notes](docs/cli-release-notes.md) for the tested platform and
 resource limits, and [analysis limits](docs/design/shell-operations.md#limitations)
@@ -64,16 +64,16 @@ for engine behavior.
 ## Use from Rust
 
 This is a source checkout. The API may change. For a Rust application next
-to a directory named `shellscope-public`, add this path dependency to its
+to a directory named `shell-cassandra`, add this path dependency to its
 `Cargo.toml`. Adjust the directory name if you cloned elsewhere.
 
 ```toml
 [dependencies]
-shellscope-shell = { path = "../shellscope-public/crates/shell" }
+shell-cassandra-shell = { path = "../shell-cassandra/crates/shell" }
 ```
 
 ```rust
-use shellscope_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
+use shell_cassandra_shell::{analyze_ops, Coverage, OpKind, Paths, Shell, TargetPath};
 
 fn main() {
     let paths = Paths::new("/work", "/home/me", ["/work"]);
@@ -111,11 +111,11 @@ See [analysis limits](docs/design/shell-operations.md#limitations).
 
 | Crate | Purpose |
 | --- | --- |
-| [shellscope-cli](docs/cli.md) | Structured JSON CLI (`schema_version` 1) wrapping the built-in analyzer |
-| [shellscope-shell](crates/shell/README.md) | POSIX shell, PowerShell and cmd analysis, redirects, directory changes, selected Git reads and one SSH hop |
-| [shellscope-core](crates/core/README.md) | POSIX and Windows path handling and glob matching |
-| [shellscope-code](crates/code/README.md) | Inline Python, JavaScript, Ruby and Perl analysis |
-| [shellscope-ops-yaml](extensions/shell-ops-yaml/README.md) | Optional declarative rules for additional commands |
+| [shell-cassandra-cli](docs/cli.md) | Structured JSON CLI (`schema_version` 1) wrapping the built-in analyzer |
+| [shell-cassandra-shell](crates/shell/README.md) | POSIX shell, PowerShell and cmd analysis, redirects, directory changes, selected Git reads and one SSH hop |
+| [shell-cassandra-core](crates/core/README.md) | POSIX and Windows path handling and glob matching |
+| [shell-cassandra-code](crates/code/README.md) | Inline Python, JavaScript, Ruby and Perl analysis |
+| [shell-cassandra-ops-yaml](extensions/shell-ops-yaml/README.md) | Optional declarative rules for additional commands |
 
 The shell crate enables `inline`, `ruby` and `perl` by default. Disable default
 features to omit the code reader. To add rules, pass a `CommandRuleExt`
@@ -131,7 +131,7 @@ cargo doc --workspace --all-features --no-deps --locked
 To inspect the engine directly, run the probe example from the checkout:
 
 ```sh
-cargo run --locked -q -p shellscope-shell --example probe -- \
+cargo run --locked -q -p shell-cassandra-shell --example probe -- \
   --shell posix --cwd /work --command "ssh build 'cat /srv/status' > status.txt"
 ```
 
@@ -143,7 +143,7 @@ See the [contribution guide](CONTRIBUTING.md) for additional checks and
 
 ## Origin and license
 
-Shellscope is an independent derivative of
+Shell Cassandra is an independent derivative of
 [Camilo Azula's milo-guards](https://github.com/camiloazula/milo-guards).
 It replaces the guard verdict API with file-operation reports.
 See [NOTICE](NOTICE) for attribution and the upstream revision.

@@ -1,6 +1,6 @@
 # File operations
 
-`shellscope-shell` exposes a static report of the files a
+`shell-cassandra-shell` exposes a static report of the files a
 shell line may read or change:
 
 ```rust
@@ -109,10 +109,10 @@ behavior described above.
 
 ## YAML rules
 
-The workspace member `shellscope-ops-yaml` implements `CommandRuleExt`.
+The workspace member `shell-cassandra-ops-yaml` implements `CommandRuleExt`.
 File I/O and YAML dependencies stay in this crate. Load the bundled rules
 once with `YamlRuleRegistry::default_builtin(RegistryConfig::default())?`
-and pass `&registry` to `shellscope_shell::analyze_ops_with` for each command.
+and pass `&registry` to `shell_cassandra_shell::analyze_ops_with` for each command.
 The default configuration rejects override rules. `analyze_ops` uses only
 the shell crate's built-in logic.
 
@@ -129,7 +129,7 @@ both within that batch and across previously loaded rules.
 A `flag_value` extractor declares which short and long options take values.
 Use `options.valued_short` and `options.valued_long` for additional options
 whose values should be skipped when collecting positional operands.
-Run `cargo test --locked -p shellscope-ops-yaml` to check the loader and rules.
+Run `cargo test --locked -p shell-cassandra-ops-yaml` to check the loader and rules.
 
 ## Git
 

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The Windows launchers: `conhost`, `wt`, `psexec`, `gsudo`, `nircmd`,
 //! `pcalua`, `rundll32` and `mshta`.
 

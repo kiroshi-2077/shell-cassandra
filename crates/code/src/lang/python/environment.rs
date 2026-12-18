@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Python code that changes the environment, `sys.path` or a global member.
 
 use tree_sitter::Node;

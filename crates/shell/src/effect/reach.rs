@@ -1,7 +1,7 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Glob-folder splitting and recursive link-following flag classification.
 
-use shellscope_core::spelling::{glob, verbatim};
+use shell_cassandra_core::spelling::{glob, verbatim};
 
 use crate::path;
 use crate::unit::{Arg, Unit};

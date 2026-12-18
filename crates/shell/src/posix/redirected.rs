@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! A statement with redirects: they belong to its body, whose input and
 //! output they are, and what runs in a here-document is handed to it.
 

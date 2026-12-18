@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! One command of the walk: its program and arguments, the readings, writes
 //! and values it adds, and the nodes that stand for a command.
 

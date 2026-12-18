@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The rules about patches. `patch` changes the files its patch names, which
 //! the line does not show, in the folder `-d` moves it to or the one the
 //! line is in: a write into that folder, which may change a protected path

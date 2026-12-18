@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Reads code of another language and says what it is certain to do:
 //! [`read`] and [`understand`].
 //!
@@ -33,7 +33,7 @@
 //! its limits (see [`MAX_DEPTH`], [`MAX_TREE_DEPTH`] and [`MAX_LEN`]).
 //!
 //! ```
-//! use shellscope_code::{read, understand, Act, Arg, Language, Understanding};
+//! use shell_cassandra_code::{read, understand, Act, Arg, Language, Understanding};
 //!
 //! // A snippet that computes is understood, and does nothing to a file.
 //! let code = "print(1 + 1)";

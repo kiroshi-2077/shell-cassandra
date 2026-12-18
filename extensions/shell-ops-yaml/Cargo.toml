@@ -1,15 +1,15 @@
 [package]
-name = "shellscope-ops-yaml"
+name = "shell-cassandra-ops-yaml"
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
-authors = ["Shellscope contributors"]
-description = "External serde_yaml declarative extension rule engine for shellscope-shell file-operation analysis."
+authors = ["Shell Cassandra contributors"]
+description = "External serde_yaml declarative extension rule engine for shell-cassandra-shell file-operation analysis."
 
 [dependencies]
-shellscope-shell = { path = "../../crates/shell" }
+shell-cassandra-shell = { path = "../../crates/shell" }
 serde = { version = "1", features = ["derive"] }
 serde_yaml = "0.9"
 globset = "0.4"

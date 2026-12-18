@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The variables the walk of a line knows: what a name holds, which names
 //! matter to Ruby, the settings variables and Git's own, and the attributes
 //! `declare` gives a variable.

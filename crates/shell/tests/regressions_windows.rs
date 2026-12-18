@@ -7,7 +7,7 @@
 
 use std::path::PathBuf;
 
-use shellscope_shell::{
+use shell_cassandra_shell::{
     analyze_ops, Certainty, Coverage, FileOp, OpKind, Paths, Shell, TargetPath,
 };
 
@@ -24,7 +24,7 @@ fn has_op(ops: &[FileOp], kind: OpKind, target: &TargetPath, certainty: Certaint
         .any(|op| op.op == kind && op.target == *target && op.certainty == certainty)
 }
 
-fn analyze(shell: Shell, command: &str) -> shellscope_shell::OpsReport {
+fn analyze(shell: Shell, command: &str) -> shell_cassandra_shell::OpsReport {
     analyze_ops(command, shell, &windows_paths())
 }
 

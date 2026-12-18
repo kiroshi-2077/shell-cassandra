@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What only the reader's own tests read, behind the internal `__testing`
 //! feature: its tests turn it on (the crate's dev-dependency on itself). It
 //! is not part of the API and not for callers: it is hidden from the docs,

@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Minimal option tables and helpers shared by download/fetch operand extractors.
 
 use crate::unit::{option_values, Arg, Unit};

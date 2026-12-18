@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! Nix's runners: `nix run`, which runs a package's program, `nix shell`
 //! and `nix develop`, which run the command after `-c` (`--command`), and
 //! `nix-shell`, which runs the shell line `--run` or `--command` gives.

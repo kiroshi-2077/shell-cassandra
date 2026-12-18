@@ -1,4 +1,4 @@
-# Contributing to Shellscope
+# Contributing to Shell Cassandra
 
 ## Reproduce a report
 
@@ -8,7 +8,7 @@ the observed report. Use synthetic paths and redacted inputs. Follow the
 [security policy](SECURITY.md) for sensitive findings.
 
 ```sh
-cargo run --locked -q -p shellscope-shell --example probe -- \
+cargo run --locked -q -p shell-cassandra-shell --example probe -- \
   --shell posix --cwd /work --verbose --command 'cat input.txt > output.txt'
 ```
 
@@ -37,7 +37,7 @@ Run these commands from the repository root in a POSIX shell, or use
 cargo fmt --all --check
 cargo lint
 cargo test --workspace --all-features --locked
-cargo test -p shellscope-shell --no-default-features --locked
+cargo test -p shell-cassandra-shell --no-default-features --locked
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --all-features --no-deps --locked
 ```
 
@@ -47,7 +47,7 @@ To exercise timing and stack limits in an optimized build, run
 Linux procfs. Memory and timing tests are skipped in debug builds.
 
 ```sh
-cargo test --release --locked --all-features -p shellscope-code \
+cargo test --release --locked --all-features -p shell-cassandra-code \
   --test timing --test memory --test stack -- --show-output
 ```
 

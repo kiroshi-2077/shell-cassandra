@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The walk of a line: `Split` holds everything it learns of the line, unit by
 //! unit, and the state it keeps of folders, bodies and repeats.
 

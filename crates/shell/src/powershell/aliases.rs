@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The aliases and functions a PowerShell line sets (`Set-Alias x
 //! Remove-Item`, `$function:f = $b`): a command of that name may run what
 //! the name was set to, so it is judged as that too.

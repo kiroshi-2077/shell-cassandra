@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The Windows wrappers: `cmd /c`, `powershell -Command`, `Start-Process` and
 //! cmd's `start`.
 

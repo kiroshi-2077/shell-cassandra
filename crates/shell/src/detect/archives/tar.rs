@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What `tar` is asked to do: its mode, the folders it unpacks into, the files it packs and the
 //! commands it runs.
 

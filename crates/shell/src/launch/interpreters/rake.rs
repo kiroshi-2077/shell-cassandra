@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! `rake`, `rails` and their templates: which arguments run code or load
 //! files of the project.
 

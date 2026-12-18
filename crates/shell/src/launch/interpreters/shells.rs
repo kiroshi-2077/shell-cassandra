@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! What a POSIX shell, csh and `trap` run: a `-c` script, a script file or
 //! their input, and the options in front of them.
 

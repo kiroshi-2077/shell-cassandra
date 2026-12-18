@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The calls that act on a path or two the same way in Python and JavaScript.
 
 use super::sink::ActSink;

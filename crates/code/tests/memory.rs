@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The costliest shapes at the length limit, read within 256 MB of peak
 //! memory (the bar `MAX_LEN` was chosen for, with a quarter of a second and
 //! no stack abort on a thread of 1 MiB). The workspace forbids `unsafe`, so
@@ -59,7 +59,7 @@ fn peak_kb_reads_the_line_the_kernel_writes() {
     reason = "a memory test prints each row's peak, for the timing job's log"
 )]
 fn the_costliest_shapes_at_the_length_limit_stay_within_256_mb() {
-    use shellscope_code::{read, understand, MAX_LEN};
+    use shell_cassandra_code::{read, understand, MAX_LEN};
     let Some(before) = std::fs::read_to_string("/proc/self/status")
         .ok()
         .as_deref()
@@ -75,8 +75,8 @@ fn the_costliest_shapes_at_the_length_limit_stay_within_256_mb() {
     // with a plain statement between.
     let nested = format!("x = {}a{}\n", "(".repeat(399), ")".repeat(399));
     for language in [
-        shellscope_code::Language::Python,
-        shellscope_code::Language::JavaScript,
+        shell_cassandra_code::Language::Python,
+        shell_cassandra_code::Language::JavaScript,
     ] {
         shapes.push((
             "brackets nested deep, line after line".to_string(),
@@ -94,13 +94,13 @@ fn the_costliest_shapes_at_the_length_limit_stay_within_256_mb() {
     ] {
         shapes.push((
             what.to_string(),
-            shellscope_code::Language::Perl,
+            shell_cassandra_code::Language::Perl,
             common::shapes::fit(head, unit, "", MAX_LEN),
         ));
     }
     shapes.push((
         "a long name read many times, with a plain statement between".to_string(),
-        shellscope_code::Language::JavaScript,
+        shell_cassandra_code::Language::JavaScript,
         common::shapes::fit(
             &format!("x = {}\n", "a".repeat(MAX_LEN / 2)),
             "x=1;x;",

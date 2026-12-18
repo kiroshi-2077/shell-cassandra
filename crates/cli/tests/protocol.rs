@@ -198,7 +198,7 @@ const OP_KIND_CASES: &[(&str, &[&str])] = &[
 
 /// Run a successful analysis request and validate the whole wire shape.
 fn run_ok(args: &[&str]) -> Value {
-    let output = invoke(args, b"").expect("spawn shellscope");
+    let output = invoke(args, b"").expect("spawn shell-cassandra");
     assert_success(&output);
     let report = parse_json(&output.stdout);
     assert_report_shape(&report);
@@ -574,13 +574,14 @@ fn executor_types(report: &Value) -> Vec<&str> {
 #[test]
 fn documented_example_one_matches_structured_json_from_both_input_sources() {
     let expected: Value = serde_json::from_str(DOC_EXAMPLE_ONE).expect("documented example JSON");
-    let from_arg = invoke(&documented_argv(EXAMPLE_ONE_COMMAND), b"").expect("spawn shellscope");
+    let from_arg =
+        invoke(&documented_argv(EXAMPLE_ONE_COMMAND), b"").expect("spawn shell-cassandra");
     assert_success(&from_arg);
     let from_stdin = invoke(
         &["analyze", "--shell", "posix", "--cwd", "/work", "--stdin"],
         EXAMPLE_ONE_COMMAND.as_bytes(),
     )
-    .expect("spawn shellscope");
+    .expect("spawn shell-cassandra");
     assert_success(&from_stdin);
 
     assert_eq!(
@@ -1092,7 +1093,7 @@ fn all_coverage_levels_exit_zero_with_empty_stderr_and_schema_one() {
         ("echo \"", "opaque"),
     ];
     for (command, expected) in cases {
-        let output = invoke(&posix_argv(command), b"").expect("spawn shellscope");
+        let output = invoke(&posix_argv(command), b"").expect("spawn shell-cassandra");
         assert_success(&output);
         let report = parse_json(&output.stdout);
         assert_report_shape(&report);
@@ -1309,7 +1310,8 @@ fn ssh_merge_preserves_duplicate_units_and_operations_in_order() {
 
 #[test]
 fn compact_and_pretty_output_are_the_same_value_with_one_trailing_lf() {
-    let compact = invoke(&documented_argv(EXAMPLE_TWO_COMMAND), b"").expect("spawn shellscope");
+    let compact =
+        invoke(&documented_argv(EXAMPLE_TWO_COMMAND), b"").expect("spawn shell-cassandra");
     assert_success(&compact);
     let compact_text = std::str::from_utf8(&compact.stdout).expect("compact stdout is UTF-8");
     assert_eq!(
@@ -1326,7 +1328,7 @@ fn compact_and_pretty_output_are_the_same_value_with_one_trailing_lf() {
 
     let mut pretty_args = documented_argv(EXAMPLE_TWO_COMMAND);
     pretty_args.insert(5, "--pretty");
-    let pretty = invoke(&pretty_args, b"").expect("spawn shellscope");
+    let pretty = invoke(&pretty_args, b"").expect("spawn shell-cassandra");
     assert_success(&pretty);
     let pretty_text = std::str::from_utf8(&pretty.stdout).expect("pretty stdout is UTF-8");
     assert!(pretty_text.ends_with('\n'), "pretty output must end in LF");
@@ -1348,7 +1350,7 @@ fn compact_and_pretty_output_are_the_same_value_with_one_trailing_lf() {
 #[test]
 fn json_escaping_covers_quotes_backslashes_controls_and_unicode() {
     let command = "cat 'a\"b.txt' 'back\\slash.txt' \"a\tb.txt\" \"a\nb.txt\" café-文件.txt";
-    let output = invoke(&posix_argv(command), b"").expect("spawn shellscope");
+    let output = invoke(&posix_argv(command), b"").expect("spawn shell-cassandra");
     assert_success(&output);
     let text = std::str::from_utf8(&output.stdout).expect("stdout is UTF-8");
     assert_eq!(
@@ -1409,7 +1411,7 @@ fn json_escaping_covers_quotes_backslashes_controls_and_unicode() {
 
 #[test]
 fn report_has_exactly_the_six_top_level_keys_and_no_command_copy() {
-    let output = invoke(&posix_argv(EXAMPLE_ONE_COMMAND), b"").expect("spawn shellscope");
+    let output = invoke(&posix_argv(EXAMPLE_ONE_COMMAND), b"").expect("spawn shell-cassandra");
     assert_success(&output);
     let text = std::str::from_utf8(&output.stdout).expect("stdout is UTF-8");
     assert!(

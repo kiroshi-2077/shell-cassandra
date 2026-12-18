@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The words that start a command of their own (`coproc`, `time`, `!`, `{`,
 //! `repeat`), and the assignments that stand before a command.
 

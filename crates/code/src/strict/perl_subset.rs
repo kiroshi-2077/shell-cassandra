@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The subset of Perl that is read whole, written as a small recursive
 //! descent over the text and not over the grammar's tree.
 //!

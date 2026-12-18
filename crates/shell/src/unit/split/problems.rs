@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The values a unit takes, and the problems the walk reports about a line.
 
 use super::work::{MOST_VALUED, MOST_VALUED_BYTES, MOST_VALUED_WORK};

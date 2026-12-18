@@ -1,11 +1,14 @@
 milo-guards
 Copyright (c) 2026 Camilo Azula
 
-Shellscope is an independent derivative of milo-guards.
+Shell Cassandra is an independent derivative of milo-guards.
 Upstream source: https://github.com/camiloazula/milo-guards
 Base revision: 1c2e134bc222f69b8e9e891e0a544d7ce45518b2
 
-Shellscope contributors refocused the workspace on static file operations,
+Shell Cassandra contributors refocused the workspace on static file operations,
 reworked the shell and inline readers, and added SSH analysis, a YAML
 extension, examples and tests. The generated Cargo.lock reflects this
 workspace.
+
+The project was previously named Shellscope; earlier commits and historical
+references retain that name.

@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use shellscope_shell::{
+use shell_cassandra_shell::{
     analyze_ops, Certainty, Coverage, FileOp, OpKind, Paths, Shell, TargetPath,
 };
 
@@ -16,14 +16,14 @@ fn has_op(ops: &[FileOp], kind: OpKind, target: &TargetPath, certainty: Certaint
         .any(|op| op.op == kind && op.target == *target && op.certainty == certainty)
 }
 
-fn has_delete(report: &shellscope_shell::OpsReport, target: &TargetPath) -> bool {
+fn has_delete(report: &shell_cassandra_shell::OpsReport, target: &TargetPath) -> bool {
     report
         .ops
         .iter()
         .any(|op| op.op == OpKind::Delete && op.target == *target)
 }
 
-fn has_dynamic(report: &shellscope_shell::OpsReport, kind: OpKind, raw: &str) -> bool {
+fn has_dynamic(report: &shell_cassandra_shell::OpsReport, kind: OpKind, raw: &str) -> bool {
     report.ops.iter().any(|op| {
         op.op == kind && matches!(&op.target, TargetPath::Dynamic { raw: got, .. } if got == raw)
     })

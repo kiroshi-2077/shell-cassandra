@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The counts the reader's scan makes on the bytes of code alone, held
 //! against the grammar's own reading of the same code: for small code made
 //! at random from every piece that ever misled a reading of the text
@@ -9,8 +9,8 @@
 //! holds. A count that a reading could make less than the grammar's is a
 //! count a crafted head could blind; this finds such a reading.
 
-use shellscope_code::testing;
-use shellscope_code::Language::{self, JavaScript, Perl, Python, Ruby};
+use shell_cassandra_code::testing;
+use shell_cassandra_code::Language::{self, JavaScript, Perl, Python, Ruby};
 
 #[path = "common/lcg.rs"]
 mod lcg;

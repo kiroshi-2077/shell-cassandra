@@ -1,4 +1,4 @@
-// Modified for Shellscope from milo-guards. See NOTICE.
+// Modified for Shell Cassandra from milo-guards. See NOTICE.
 //! The code reader's case files: what the words of a case mean here, and the
 //! runner that checks every case of a file. The format is in CONTRIBUTING.md;
 //! the reading of it is shared with the guards (see [`format`]).
@@ -34,8 +34,8 @@ pub mod format;
 use std::collections::{BTreeMap, HashSet};
 
 use format::{Record, Word};
-use shellscope_code::Language::{JavaScript, Perl, Python, Ruby};
-use shellscope_code::{
+use shell_cassandra_code::Language::{JavaScript, Perl, Python, Ruby};
+use shell_cassandra_code::{
     declares_other_encoding, is_data_url, is_foreign_module, parses, read, understand,
     understand_python2, Budget, Understanding,
 };
