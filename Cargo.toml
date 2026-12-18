@@ -76,6 +76,7 @@ members = [
     "crates/core",
     "crates/code",
     "crates/shell",
+    "crates/cli",
     "extensions/shell-ops-yaml",
 ]
 
