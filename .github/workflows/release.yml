@@ -1,34 +1,256 @@
 name: Release
 
 on:
+  push:
+    tags:
+      - 'v*-alpha.*'
+      - 'v*-beta.*'
+      - 'v*-rc.*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing pre-release tag to build (optional for a build-only dry run)
+        required: false
+        type: string
+      publish:
+        description: Create the GitHub Pre-release after building (requires a tag)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-jobs:
-  build:
-    runs-on: macos-15
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
 
+env:
+  RELEASE_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+
+jobs:
+  validate:
+    name: Validate release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
-      - name: Show Rust version
-        run: rustc --version
+      - name: Show pinned toolchain
+        run: rustup show active-toolchain
+
+      - name: Validate tag, version and release notes
+        id: metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          version="$(cargo metadata --locked --no-deps --format-version 1 | python3 -c 'import json, sys; packages = json.load(sys.stdin)["packages"]; print(next(package["version"] for package in packages if package["name"] == "shell-cassandra-cli"))')"
+
+          echo "Cargo version: $version"
+          echo "Release tag:  ${RELEASE_TAG:-<none: build-only dry run>}"
+
+          if [[ -z "${RELEASE_TAG:-}" ]]; then
+            if [[ "${{ inputs.publish }}" == "true" ]]; then
+              echo "::error::Publishing requires an existing release tag"
+              exit 1
+            fi
+            echo "No tag supplied: running a build-only dry run for version $version"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$RELEASE_TAG" != "v$version" ]]; then
+            echo "::error::Tag $RELEASE_TAG does not match Cargo version $version (expected v$version)"
+            exit 1
+          fi
+
+          if [[ "$version" != *-* ]]; then
+            echo "::error::$version is not a pre-release version"
+            exit 1
+          fi
+
+          if [[ ! -s "docs/releases/$RELEASE_TAG.md" ]]; then
+            echo "::error::Missing release notes: docs/releases/$RELEASE_TAG.md"
+            exit 1
+          fi
+
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: validate
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: aarch64-apple-darwin
+            archive: tar.gz
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+            archive: zip
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - name: Show pinned toolchain
+        run: rustup show active-toolchain
 
       - name: Build release binary
-        run: cargo build --release --locked -p shell-cassandra-cli
+        shell: bash
+        run: cargo build --release --locked --target "${{ matrix.target }}" -p shell-cassandra-cli
 
-      - name: Package binary
+      - name: Smoke-test binary
+        shell: bash
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+          MSYS_NO_PATHCONV: '1'
+          MSYS2_ARG_CONV_EXCL: '*'
         run: |
-          tar -czf shell-cassandra-macos-arm64.tar.gz \
-            -C target/release shell-cassandra
+          set -euo pipefail
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7
+          binary="target/${{ matrix.target }}/release/shell-cassandra"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            binary="${binary}.exe"
+          fi
+
+          actual_version="$("$binary" --version)"
+          actual_version="${actual_version%$'\r'}"
+          test "$actual_version" = "shell-cassandra $VERSION"
+
+          help="$("$binary" --help)"
+          grep -Fq "Usage: shell-cassandra <COMMAND>" <<< "$help"
+          analyze_help="$("$binary" analyze --help)"
+          grep -Fq "Usage: shell-cassandra analyze" <<< "$analyze_help"
+
+          report="$("$binary" analyze --shell posix --cwd /work --command 'cat input.txt > output.txt')"
+          grep -Fq '"schema_version":1' <<< "$report"
+          grep -Fq '"path":"/work/input.txt"' <<< "$report"
+          grep -Fq '"path":"/work/output.txt"' <<< "$report"
+
+          from_stdin="$(printf '%s' 'cat input.txt > output.txt' | "$binary" analyze --shell posix --cwd /work --stdin)"
+          test "$report" = "$from_stdin"
+
+      - name: Package archive (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          set -euo pipefail
+
+          name="shell-cassandra-${VERSION}-${{ matrix.target }}"
+          stage="dist/${name}"
+          mkdir -p "$stage"
+          cp "target/${{ matrix.target }}/release/shell-cassandra" "$stage/shell-cassandra"
+          cp README.md LICENSE-MIT LICENSE-APACHE NOTICE "$stage/"
+          tar -czf "dist/${name}.tar.gz" -C "$stage" \
+            shell-cassandra README.md LICENSE-MIT LICENSE-APACHE NOTICE
+
+      - name: Package archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $name = "shell-cassandra-${{ needs.validate.outputs.version }}-${{ matrix.target }}"
+          $stage = "dist/$name"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/shell-cassandra.exe" "$stage/shell-cassandra.exe"
+          Copy-Item -Path README.md, LICENSE-MIT, LICENSE-APACHE, NOTICE -Destination $stage
+          $files = @(
+            "$stage/shell-cassandra.exe",
+            "$stage/README.md",
+            "$stage/LICENSE-MIT",
+            "$stage/LICENSE-APACHE",
+            "$stage/NOTICE"
+          )
+          Compress-Archive -Path $files -DestinationPath "dist/$name.zip" -Force
+
+      - name: Upload archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: shell-cassandra-macos-arm64
-          path: shell-cassandra-macos-arm64.tar.gz
+          name: shell-cassandra-${{ matrix.target }}
+          path: dist/shell-cassandra-${{ needs.validate.outputs.version }}-${{ matrix.target }}.${{ matrix.archive }}
           if-no-files-found: error
           retention-days: 7
+
+  release:
+    name: Publish GitHub Pre-release
+    needs: [validate, build]
+    if: github.event_name == 'push' || inputs.publish == true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+
+      - name: Download archives
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate and verify SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+
+          python3 - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+
+          dist = Path(".")
+          files = sorted(
+              path for path in dist.iterdir()
+              if path.is_file() and path.name != "SHA256SUMS"
+          )
+          if not files:
+              raise SystemExit("no release assets found")
+
+          lines = [
+              f"{sha256(path.read_bytes()).hexdigest()}  {path.name}"
+              for path in files
+          ]
+          Path("SHA256SUMS").write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
+
+          sha256sum --check SHA256SUMS
+
+      - name: Publish GitHub Pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::GitHub Release $RELEASE_TAG already exists; refusing to overwrite it"
+            exit 1
+          fi
+
+          gh release create "$RELEASE_TAG" dist/* \
+            --title "Shell Cassandra $RELEASE_TAG" \
+            --notes-file "docs/releases/$RELEASE_TAG.md" \
+            --prerelease \
+            --latest=false \
+            --verify-tag

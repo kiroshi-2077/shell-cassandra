@@ -1,13 +1,13 @@
 # CLI report size and resource bounds
 
-**Status: local developer preview.** This note records report-size and memory
+**Status: alpha developer preview.** This note records report-size and memory
 measurements and the CLI v1 resource policy. It does not change the
 [CLI v1 contract](cli.md); the summary policy also appears in the
 [release notes](cli-release-notes.md#resource-bounds).
 
 ## Policy
 
-CLI v1 is a local developer preview. It imposes no output cap, no silent
+CLI v1 is an alpha developer preview. It imposes no output cap, no silent
 truncation, no field removal and no coverage change, and no built-in memory or
 time budget. The 65,536-byte limit is an input budget for command text only
 ([input.rs](../crates/cli/src/input.rs#L10-L11)); it is not a bound on report
@@ -103,7 +103,7 @@ The peak may occur at any stage.
 
 ## Caller resource isolation
 
-v1 is a local developer preview for trusted input. The caller must enforce
+v1 is an alpha developer preview for trusted input. The caller must enforce
 limits outside the CLI:
 
 - Use a wall-clock timeout and CPU limit, an address-space/RSS limit (for

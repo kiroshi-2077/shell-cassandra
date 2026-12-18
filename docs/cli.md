@@ -1,6 +1,6 @@
 # Shell Cassandra CLI v1
 
-**Status.** Implemented as a local developer preview. Argument parsing, context
+**Status.** Implemented as an alpha developer preview. Argument parsing, context
 construction, input validation, static analysis, schema v1 conversion and UTF-8
 output are covered by the unit tests in `crates/cli/src` and the black-box
 suites in `crates/cli/tests`. The examples below are compared with real output
@@ -8,8 +8,11 @@ in those tests.
 
 ## Invoke the binary
 
-Build with `cargo build --locked -p shell-cassandra-cli`. Use `target/debug/shell-cassandra`
-from the checkout or put the binary on your PATH.
+Tagged previews publish prebuilt archives and `SHA256SUMS` for macOS arm64,
+Linux x86_64 and Windows x86_64; see the [release notes](cli-release-notes.md).
+For a source checkout, build with `cargo build --locked -p shell-cassandra-cli`.
+Use `target/debug/shell-cassandra` from the checkout or put the binary on your
+PATH.
 
 ```sh
 shell-cassandra analyze --shell posix --cwd /work --command "cat input.txt > output.txt"
@@ -54,7 +57,7 @@ internal analysis limits on accepted text are reported through coverage.
 
 ## Resource bounds and preview status
 
-Version 1 is a local developer preview for trusted input. The 65,536-byte
+Version 1 is an alpha developer preview for trusted input. The 65,536-byte
 budget above limits command text only: `--cwd`, `--home` and `--workspace`
 values are not counted, and the report has no output-size or memory cap. Path
 context and SSH host names are repeated in every operation, so a small command
@@ -65,8 +68,8 @@ Do not pass untrusted input to v1 until a defined and enforced resource budget
 exists. Callers should apply process memory, CPU and wall-clock limits and
 bound report size while reading. See [report size and resource
 bounds](cli-resource-bounds.md) for measurements at 2,000 operations and
-isolation guidance; [preview release notes](cli-release-notes.md) list tested
-platforms and known limits.
+isolation guidance; [preview release notes](cli-release-notes.md) list platform
+status and known limits.
 
 ## Process contract
 

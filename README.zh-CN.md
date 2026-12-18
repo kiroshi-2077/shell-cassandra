@@ -13,6 +13,12 @@ Shell Cassandra 是一个 Rust 静态分析库。输入一条命令、Shell 类�
 
 ## 快速开始：Shell Cassandra CLI
 
+### 预构建二进制
+
+带 tag 的 alpha 预览会在 [Releases 页面](https://github.com/kiroshi-2077/shell-cassandra/releases) 发布 macOS arm64、Linux x86_64 和 Windows x86_64 预构建压缩包，并附带 `SHA256SUMS`。解压前请校验下载文件。[v0.1.0-alpha.1 发布说明](docs/releases/v0.1.0-alpha.1.md) 列出了资产名称、校验命令和平台状态。这些压缩包是面向受信任输入的预览构建，未使用发布者证书签名。
+
+### 从源码构建
+
 准备好 [rustup](https://rustup.rs/) 和编译 tree-sitter 语法所需的 C 编译器。仓库固定使用 Rust 1.99.1。在仓库根目录用 POSIX Shell 构建 release 二进制并分析一条命令：
 
 ```sh
@@ -32,7 +38,7 @@ printf '%s' 'cat input.txt > output.txt' | \
 
 退出码 0 表示报告、`--help` 或 `--version`，2 表示用法或输入校验错误，1 表示运行时、I/O、编码或转换失败。覆盖度不影响退出码：`complete`、`partial` 和 `opaque` 都退出 0，读取 stdout 前请先检查退出状态。诊断写到 stderr，不包含调用方提供的值。输入和报告仍可能包含命令、操作数、表达式、主机名和嵌套脚本中的敏感信息；敏感输入请优先走 stdin，避免进入 argv。
 
-CLI v1 只使用内置分析器，不加载 YAML 规则。YAML 规则仅在库内可用：把 `shell-cassandra-ops-yaml` 注册表传给 `shell-cassandra-shell` 的 `analyze_ops_with`。CLI 包版本 0.4.0 与 JSON 的 `schema_version` 1 相互独立。CLI v1 目前是本地开发者预览版，实测平台与资源限制见 [CLI 发布说明](docs/cli-release-notes.md)，引擎行为限制见[已知限制](docs/design/shell-operations.md#limitations)。
+CLI v1 只使用内置分析器，不加载 YAML 规则。YAML 规则仅在库内可用：把 `shell-cassandra-ops-yaml` 注册表传给 `shell-cassandra-shell` 的 `analyze_ops_with`。CLI 包版本 0.1.0-alpha.1 与 JSON 的 `schema_version` 1 相互独立。CLI v1 目前是 alpha 开发者预览版，平台状态与资源限制见 [CLI 发布说明](docs/cli-release-notes.md)，引擎行为限制见[已知限制](docs/design/shell-operations.md#limitations)。
 
 ## 在 Rust 中使用
 

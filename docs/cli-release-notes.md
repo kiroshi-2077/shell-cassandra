@@ -1,15 +1,23 @@
 # Shell Cassandra CLI v1 release notes
 
-**Status: local developer preview.** This document records the CLI v1 preview
-scope, tested platform, resource policy and known limits.
+**Status: alpha developer preview.** This document records the CLI v1 preview
+scope, supported build targets, resource policy and known limits. The current
+tagged pre-release is [`v0.1.0-alpha.1`](releases/v0.1.0-alpha.1.md).
 
-## Tested platform
+## Platforms and build coverage
 
-CLI v1 has been tested on macOS arm64 (`aarch64-apple-darwin`) with the pinned
-Rust 1.99.1 toolchain only. Linux and Windows have not been verified yet. Do
-not rely on the CLI there; in particular, this preview makes no claim of
-Windows support. The workspace manifest declares Rust 1.90 as its minimum
-version, but other toolchains have not been tested yet.
+Prebuilt archives are produced by the release workflow for macOS arm64
+(`aarch64-apple-darwin`), Linux x86_64 (`x86_64-unknown-linux-gnu`, built on
+Ubuntu 22.04) and Windows x86_64 (`x86_64-pc-windows-msvc`, built on Windows
+Server 2025). The release workflow smoke-tests each archive with `--version`,
+`--help` and `analyze` from both input sources.
+
+The workspace pins Rust 1.99.1 for these builds. The manifest declares Rust
+1.90 as its minimum version, but other toolchains have not been tested. CLI v1
+has been exercised on macOS arm64 and Linux x86_64. Windows is built and
+smoke-tested by the release workflow, but has not received full test-suite
+coverage; treat the Windows archive as experimental. Other targets, including
+Intel macOS and Linux arm64, are not provided.
 
 ## What the preview provides
 
@@ -24,8 +32,8 @@ version, but other toolchains have not been tested yet.
   prefer `--stdin` for sensitive input.
 - CLI v1 calls the built-in analyzer only. YAML rules are library-only through
   `shell-cassandra-shell`'s `analyze_ops_with` and the `shell-cassandra-ops-yaml` registry.
-- The `shell-cassandra-cli` package version is 0.4.0, independent of the JSON
-  `schema_version` (1).
+- The `shell-cassandra-cli` package version is 0.1.0-alpha.1, independent of
+  the JSON `schema_version` (1).
 
 ## Known engine limitations
 
@@ -57,14 +65,16 @@ truncate reports or change coverage to fit a limit. Measurements,
 methodology and caller isolation advice are in
 [resource bounds](cli-resource-bounds.md).
 
-CLI v1 is a local developer preview only and does not support untrusted input
+CLI v1 is an alpha developer preview only and does not support untrusted input
 until a defined and enforced resource budget exists. Callers should isolate
 the process (for example, set container memory and output limits) and treat
 input and report as sensitive.
 
 ## Versioning and distribution
 
-The workspace and `shell-cassandra-cli` package version is 0.4.0 (`publish = false`)
-and the JSON protocol `schema_version` is 1. Build from source with
-`cargo build --release --locked -p shell-cassandra-cli`; prebuilt binaries and
-crates.io packages are not published for this preview.
+The workspace and `shell-cassandra-cli` package version is 0.1.0-alpha.1
+(`publish = false`) and the JSON protocol `schema_version` is 1. Tagged previews
+publish prebuilt archives plus `SHA256SUMS` as GitHub Pre-releases; see the
+[current release notes](releases/v0.1.0-alpha.1.md). Build from source with
+`cargo build --release --locked -p shell-cassandra-cli`; crates.io packages are
+not published.

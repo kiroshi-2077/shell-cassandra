@@ -19,6 +19,18 @@ will land. Shell Cassandra does not connect to the host or check file contents.
 
 ## Quick start: Shell Cassandra CLI
 
+### Prebuilt binaries
+
+Tagged alpha previews publish prebuilt archives for macOS arm64, Linux x86_64
+and Windows x86_64 on the [releases page](https://github.com/kiroshi-2077/shell-cassandra/releases).
+Each release also ships a `SHA256SUMS` file; verify your archive before
+extracting. The [v0.1.0-alpha.1 release notes](docs/releases/v0.1.0-alpha.1.md)
+list the asset names, checksum commands and platform status. The archives are
+preview builds for trusted input and are not signed with a publisher
+certificate.
+
+### Build from source
+
 Use [rustup](https://rustup.rs/) and a C compiler for the tree-sitter grammars.
 The repository pins Rust 1.99.1. Build the release binary from the checkout
 root in a POSIX shell and analyze a command:
@@ -54,10 +66,10 @@ sensitive input to keep it out of argv.
 
 CLI v1 uses the built-in analyzer only and does not load YAML rules. YAML rules
 are library-only: pass the `shell-cassandra-ops-yaml` registry to
-`shell-cassandra-shell`'s `analyze_ops_with`. The `shell-cassandra-cli` package version
-is 0.4.0 (`shell-cassandra --version`), independent of the JSON `schema_version`
-(1). CLI v1 is a local developer preview; see the
-[CLI release notes](docs/cli-release-notes.md) for the tested platform and
+`shell-cassandra-shell`'s `analyze_ops_with`. The `shell-cassandra-cli` package
+version is 0.1.0-alpha.1 (`shell-cassandra --version`), independent of the JSON
+`schema_version` (1). CLI v1 is an alpha developer preview; see the
+[CLI release notes](docs/cli-release-notes.md) for platform status and
 resource limits, and [analysis limits](docs/design/shell-operations.md#limitations)
 for engine behavior.
 
