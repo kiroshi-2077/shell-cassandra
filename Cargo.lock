@@ -259,7 +259,7 @@ dependencies = [
 
 [[package]]
 name = "shell-cassandra-cli"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "clap",
  "serde",
@@ -269,7 +269,7 @@ dependencies = [
 
 [[package]]
 name = "shell-cassandra-code"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "shell-cassandra-code",
  "tree-sitter",
@@ -281,11 +281,11 @@ dependencies = [
 
 [[package]]
 name = "shell-cassandra-core"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 
 [[package]]
 name = "shell-cassandra-ops-yaml"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "globset",
  "serde",
@@ -296,7 +296,7 @@ dependencies = [
 
 [[package]]
 name = "shell-cassandra-shell"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "shell-cassandra-code",
  "shell-cassandra-core",

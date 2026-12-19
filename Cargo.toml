@@ -81,7 +81,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 edition = "2021"
 authors = ["Shell Cassandra contributors", "Camilo Azula"]
 license = "MIT OR Apache-2.0"
@@ -91,8 +91,8 @@ categories = ["development-tools", "command-line-interface"]
 rust-version = "1.90"
 
 [workspace.dependencies]
-shell-cassandra-core  = { path = "crates/core", version = "0.1.0-alpha.1" }
-shell-cassandra-code  = { path = "crates/code", version = "0.1.0-alpha.1", default-features = false }
+shell-cassandra-core  = { path = "crates/core", version = "0.1.0-alpha.2" }
+shell-cassandra-code  = { path = "crates/code", version = "0.1.0-alpha.2", default-features = false }
 
 # tree-sitter's `links` key allows one version of the runtime in a whole
 # lockfile, ours and every caller's. Callers that also parse with

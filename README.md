@@ -24,7 +24,7 @@ will land. Shell Cassandra does not connect to the host or check file contents.
 Tagged alpha previews publish prebuilt archives for macOS arm64, Linux x86_64
 and Windows x86_64 on the [releases page](https://github.com/kiroshi-2077/shell-cassandra/releases).
 Each release also ships a `SHA256SUMS` file; verify your archive before
-extracting. The [v0.1.0-alpha.1 release notes](docs/releases/v0.1.0-alpha.1.md)
+extracting. The [v0.1.0-alpha.2 release notes](docs/releases/v0.1.0-alpha.2.md)
 list the asset names, checksum commands and platform status. The archives are
 preview builds for trusted input and are not signed with a publisher
 certificate.
@@ -51,7 +51,7 @@ printf '%s' 'cat input.txt > output.txt' | \
 
 Both print compact schema 2 JSON. Use `--human` for one operation per line
 or `--verbose` for the full schema 1 JSON from alpha.1. Add `--pretty` to
-indent either JSON format. These new modes require a build from source. The
+indent either JSON format. The
 [CLI protocol](docs/cli.md) covers options, schema and
 [complete examples](docs/cli.md#complete-examples). Use `--command=-TEXT` when
 the command text begins with `-`; the attached form is required. From another
@@ -69,7 +69,7 @@ sensitive input to keep it out of argv.
 CLI uses the built-in analyzer only and does not load YAML rules. YAML rules
 are library-only: pass the `shell-cassandra-ops-yaml` registry to
 `shell-cassandra-shell`'s `analyze_ops_with`. The `shell-cassandra-cli` package
-version is 0.1.0-alpha.1 (`shell-cassandra --version`), independent of the JSON
+version is 0.1.0-alpha.2 (`shell-cassandra --version`), independent of the JSON
 `schema_version` (2 by default, 1 with `--verbose`). CLI is an alpha developer preview; see the
 [CLI release notes](docs/cli-release-notes.md) for platform status and
 resource limits, and [analysis limits](docs/design/shell-operations.md#limitations)
