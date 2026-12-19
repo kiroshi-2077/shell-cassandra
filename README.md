@@ -2,20 +2,31 @@
 
 [简体中文](README.zh-CN.md) · [CLI](docs/cli.md) · [Report format](docs/design/shell-operations.md) · [Contributing](CONTRIBUTING.md)
 
-Shell Cassandra is a Rust library that predicts which files a shell command may
-read or change. Give it a command line, a shell dialect and a directory
-context. It parses the text without running the command.
+Shell Cassandra is a CLI and Rust library that predicts which files a shell
+command may read or change. It analyzes the text without running the command
+or connecting to remote hosts.
 
-For example, `ssh build 'cat /srv/status' > status.txt` involves two machines.
-From a working directory of `/work`, Shell Cassandra reports both operations.
+## Preview file operations with `--human`
 
-| Executor | Operation | Target |
-| --- | --- | --- |
-| SSH host `build` | Read | `/srv/status` |
-| Local shell | Write | `/work/status.txt` |
+**One operation per line.** Take this SSH command. Which machine gets
+`status.txt`?
 
-This distinction lets a review UI show where data comes from and where it
-will land. Shell Cassandra does not connect to the host or check file contents.
+```sh
+shell-cassandra analyze --human --shell posix --cwd /work \
+  --command "ssh build 'cat /srv/status' > status.txt"
+```
+
+```text
+WRITE   local  /work/status.txt
+READ    ssh://build  /srv/status
+```
+
+The `WRITE` line gives the answer. The local shell writes `/work/status.txt`
+because the redirection sits outside the quoted SSH command. Only the `READ`
+happens on `build`.
+
+`--human` flags incomplete analysis and marks possible effects. For scripts,
+use the default JSON output.
 
 ## Quick start: Shell Cassandra CLI
 
@@ -37,8 +48,13 @@ root in a POSIX shell and analyze a command:
 
 ```sh
 cargo build --release --locked -p shell-cassandra-cli
-./target/release/shell-cassandra analyze --shell posix --cwd /work \
+./target/release/shell-cassandra analyze --human --shell posix --cwd /work \
   --command 'cat input.txt > output.txt'
+```
+
+```text
+READ    /work/input.txt
+WRITE   /work/output.txt
 ```
 
 The single-quoted command reaches Shell Cassandra as one literal argument, without
@@ -49,8 +65,8 @@ printf '%s' 'cat input.txt > output.txt' | \
   ./target/release/shell-cassandra analyze --shell posix --cwd /work --stdin
 ```
 
-Both print compact schema 2 JSON. Use `--human` for one operation per line
-or `--verbose` for the full schema 1 JSON from alpha.1. Add `--pretty` to
+The stdin example omits `--human` and prints compact schema 2 JSON.
+Use `--verbose` for the full schema 1 JSON from alpha.1. Add `--pretty` to
 indent either JSON format. The
 [CLI protocol](docs/cli.md) covers options, schema and
 [complete examples](docs/cli.md#complete-examples). Use `--command=-TEXT` when

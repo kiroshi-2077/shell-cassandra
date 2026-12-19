@@ -2,14 +2,25 @@
 
 [English](README.md) · [CLI](docs/cli.md) · [报告结构](docs/design/shell-operations.md) · [参与开发](CONTRIBUTING.md)
 
-Shell Cassandra 是一个 Rust 静态分析库。输入一条命令、Shell 类型和目录信息，就能在执行前查看它可能读取或修改哪些文件。
+Shell Cassandra 是一款命令行工具，也提供 Rust 库。它通过静态分析预测一条 Shell 命令可能读取或修改哪些文件，不执行命令，也不连接远程主机。
 
-例如，在 `/work` 目录里输入 `ssh build 'cat /srv/status' > status.txt`。重定向写在引号外，文件会落在本地。Shell Cassandra 会把这两次操作分开列出。
+## 用 `--human` 在终端预览文件操作
 
-| 执行位置 | 操作 | 目标 |
-| --- | --- | --- |
-| SSH 主机 `build` | 读取 | `/srv/status` |
-| 本地 Shell | 写入 | `/work/status.txt` |
+**每行一个操作。** 例如，下面这条 SSH 命令会把 `status.txt` 写到哪台机器上？
+
+```sh
+shell-cassandra analyze --human --shell posix --cwd /work \
+  --command "ssh build 'cat /srv/status' > status.txt"
+```
+
+```text
+WRITE   local  /work/status.txt
+READ    ssh://build  /srv/status
+```
+
+重定向符 `>` 在远程命令的引号外。看 `WRITE` 行就能确认，文件写在本地的 `/work/status.txt`，只有 `READ` 发生在远程主机 `build` 上。
+
+`--human` 还会提示已知的分析缺口，并标出不确定的操作。脚本集成请使用默认的 JSON 输出。
 
 ## 快速开始：Shell Cassandra CLI
 
@@ -23,8 +34,13 @@ Shell Cassandra 是一个 Rust 静态分析库。输入一条命令、Shell 类�
 
 ```sh
 cargo build --release --locked -p shell-cassandra-cli
-./target/release/shell-cassandra analyze --shell posix --cwd /work \
+./target/release/shell-cassandra analyze --human --shell posix --cwd /work \
   --command 'cat input.txt > output.txt'
+```
+
+```text
+READ    /work/input.txt
+WRITE   /work/output.txt
 ```
 
 单引号内的命令作为一个字面参数传给 Shell Cassandra，外层 Shell 不会展开。stdin 示例同样使用带引号的 `printf` 字面量：
@@ -34,7 +50,7 @@ printf '%s' 'cat input.txt > output.txt' | \
   ./target/release/shell-cassandra analyze --shell posix --cwd /work --stdin
 ```
 
-两条命令默认输出精简 JSON（协议 v2）。用 `--human` 逐行查看文件操作，用 `--verbose` 获取与 alpha.1 兼容的完整 JSON（协议 v1）。两种 JSON 都能加 `--pretty` 缩进。选项、字段说明和[完整示例](docs/cli.md#complete-examples)见 [CLI 协议](docs/cli.md)。命令文本以 `-` 开头时必须使用 `--command=-TEXT` 这种紧贴写法；由其他程序调用时，直接传入参数数组。其他方言是 `--shell powershell` 和 `--shell cmd`。
+上面的 stdin 示例省略了 `--human`，默认输出精简 JSON（协议 v2）。用 `--verbose` 获取与 alpha.1 兼容的完整 JSON（协议 v1）。两种 JSON 都能加 `--pretty` 缩进。选项、字段说明和[完整示例](docs/cli.md#complete-examples)见 [CLI 协议](docs/cli.md)。命令文本以 `-` 开头时必须使用 `--command=-TEXT` 这种紧贴写法；由其他程序调用时，直接传入参数数组。其他方言是 `--shell powershell` 和 `--shell cmd`。
 
 退出码 0 表示报告、`--help` 或 `--version`，2 表示用法或输入校验错误，1 表示运行时、I/O、编码或转换失败。覆盖度不影响退出码：`complete`、`partial` 和 `opaque` 都退出 0，读取 stdout 前请先检查退出状态。诊断写到 stderr，不包含调用方提供的值。输入和报告仍可能包含命令、操作数、表达式、主机名和嵌套脚本中的敏感信息；敏感输入请优先走 stdin，避免进入 argv。
 
