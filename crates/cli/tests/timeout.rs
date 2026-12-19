@@ -35,7 +35,7 @@ fn a_blocked_stdin_child_times_out_and_is_reaped() {
 
 #[test]
 fn a_large_report_is_drained_without_a_false_timeout() {
-    let names: Vec<String> = (0..1000).map(|number| format!("{number:04}")).collect();
+    let names: Vec<String> = (0..2200).map(|number| format!("{number:04}")).collect();
     let command = format!("cat {}", names.join(" "));
     let output = invoke_with_timeout(
         &["analyze", "--cwd", "/work", "--command", &command],
@@ -55,6 +55,6 @@ fn a_large_report_is_drained_without_a_false_timeout() {
             .as_array()
             .expect("operations must be an array")
             .len(),
-        1000
+        names.len()
     );
 }

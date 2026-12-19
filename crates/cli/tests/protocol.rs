@@ -1,4 +1,5 @@
-//! Wire-protocol conformance for the v1 JSON report.
+//! Wire-protocol conformance for the v1 JSON report and synchronization of the
+//! shared examples with `docs/cli.md`.
 //!
 //! Expected values are written independently from `docs/cli.md`,
 //! `crates/cli/src/v1.rs` and `crates/shell/src/ops.rs`, and confirmed against
@@ -18,121 +19,11 @@
 
 mod common;
 
+use common::examples::{
+    DOC_HUMAN_LOCAL_TEXT, DOC_V1_LOCAL_JSON, DOC_V1_SSH_JSON, DOC_V2_LOCAL_JSON,
+};
 use common::*;
 use serde_json::{json, Value};
-
-/// The first complete example, copied verbatim from `docs/cli.md`.
-const DOC_EXAMPLE_ONE: &str = r#"{
-  "schema_version": 1,
-  "coverage": "complete",
-  "operations": [
-    {
-      "executor": {"type": "local"},
-      "op": "read",
-      "target": {"type": "exact", "path": "/work/input.txt"},
-      "certainty": "exact",
-      "source_unit": 0,
-      "raw_arg": "input.txt"
-    },
-    {
-      "executor": {"type": "local"},
-      "op": "write",
-      "target": {"type": "exact", "path": "/work/output.txt"},
-      "certainty": "exact",
-      "source_unit": null,
-      "raw_arg": "output.txt"
-    }
-  ],
-  "units": [
-    {
-      "executor": {"type": "local"},
-      "unit_index": 0,
-      "shell": "posix",
-      "program": "cat",
-      "key": "cat",
-      "args": [{"type": "known", "text": "input.txt"}],
-      "dir": null,
-      "other_dirs": [],
-      "wrappers": [],
-      "stage": null,
-      "handled_by_builtin": true
-    }
-  ],
-  "unknown_units": [],
-  "non_file_ops": 0
-}"#;
-
-/// The SSH example, copied verbatim from `docs/cli.md`.
-const DOC_EXAMPLE_TWO: &str = r#"{
-  "schema_version": 1,
-  "coverage": "partial",
-  "operations": [
-    {
-      "executor": {"type": "local"},
-      "op": "write",
-      "target": {"type": "exact", "path": "/work/status.txt"},
-      "certainty": "exact",
-      "source_unit": null,
-      "raw_arg": "status.txt"
-    },
-    {
-      "executor": {"type": "ssh", "host": "build", "user": "dev", "port": 2222},
-      "op": "read",
-      "target": {"type": "dynamic", "raw": "config", "cwd": null},
-      "certainty": "exact",
-      "source_unit": 1,
-      "raw_arg": "config"
-    }
-  ],
-  "units": [
-    {
-      "executor": {"type": "local"},
-      "unit_index": 0,
-      "shell": "posix",
-      "program": "ssh",
-      "key": "ssh",
-      "args": [
-        {"type": "known", "text": "-p"},
-        {"type": "known", "text": "2222"},
-        {"type": "known", "text": "dev@build"},
-        {"type": "known", "text": "cat config | oddtool"}
-      ],
-      "dir": null, "other_dirs": [], "wrappers": [], "stage": null,
-      "handled_by_builtin": true
-    },
-    {
-      "executor": {"type": "ssh", "host": "build", "user": "dev", "port": 2222},
-      "unit_index": 1,
-      "shell": "posix",
-      "program": "cat",
-      "key": "cat",
-      "args": [{"type": "known", "text": "config"}],
-      "dir": null, "other_dirs": [], "wrappers": [],
-      "stage": {"pipeline": 1, "index": 0},
-      "handled_by_builtin": true
-    },
-    {
-      "executor": {"type": "ssh", "host": "build", "user": "dev", "port": 2222},
-      "unit_index": 2,
-      "shell": "posix",
-      "program": "oddtool",
-      "key": "oddtool",
-      "args": [],
-      "dir": null, "other_dirs": [], "wrappers": [],
-      "stage": {"pipeline": 1, "index": 1},
-      "handled_by_builtin": false
-    }
-  ],
-  "unknown_units": [
-    {
-      "unit_index": 2,
-      "program": "oddtool",
-      "key": "oddtool",
-      "reason": "program is not covered by built-in or extension file-op rules"
-    }
-  ],
-  "non_file_ops": 0
-}"#;
 
 /// Documented argument string of the first complete example.
 const EXAMPLE_ONE_COMMAND: &str = "cat input.txt > output.txt";
@@ -209,6 +100,7 @@ fn run_ok(args: &[&str]) -> Value {
 fn posix_argv(command: &str) -> Vec<&str> {
     vec![
         "analyze",
+        "--verbose",
         "--shell",
         "posix",
         "--cwd",
@@ -229,6 +121,7 @@ fn posix(command: &str) -> Value {
 fn windows_argv<'a>(shell: &'a str, command: &'a str) -> Vec<&'a str> {
     vec![
         "analyze",
+        "--verbose",
         "--shell",
         shell,
         "--cwd",
@@ -249,6 +142,7 @@ fn windows(shell: &str, command: &str) -> Value {
 fn documented_argv(command: &str) -> Vec<&str> {
     vec![
         "analyze",
+        "--verbose",
         "--shell",
         "posix",
         "--cwd",
@@ -573,12 +467,20 @@ fn executor_types(report: &Value) -> Vec<&str> {
 
 #[test]
 fn documented_example_one_matches_structured_json_from_both_input_sources() {
-    let expected: Value = serde_json::from_str(DOC_EXAMPLE_ONE).expect("documented example JSON");
+    let expected: Value = serde_json::from_str(DOC_V1_LOCAL_JSON).expect("documented example JSON");
     let from_arg =
         invoke(&documented_argv(EXAMPLE_ONE_COMMAND), b"").expect("spawn shell-cassandra");
     assert_success(&from_arg);
     let from_stdin = invoke(
-        &["analyze", "--shell", "posix", "--cwd", "/work", "--stdin"],
+        &[
+            "analyze",
+            "--verbose",
+            "--shell",
+            "posix",
+            "--cwd",
+            "/work",
+            "--stdin",
+        ],
         EXAMPLE_ONE_COMMAND.as_bytes(),
     )
     .expect("spawn shell-cassandra");
@@ -598,11 +500,74 @@ fn documented_example_one_matches_structured_json_from_both_input_sources() {
 
 #[test]
 fn documented_example_two_matches_structured_json() {
-    let expected: Value = serde_json::from_str(DOC_EXAMPLE_TWO).expect("documented example JSON");
+    let expected: Value = serde_json::from_str(DOC_V1_SSH_JSON).expect("documented example JSON");
     let report = run_ok(&documented_argv(EXAMPLE_TWO_COMMAND));
     assert_eq!(
         report, expected,
         "report differs from the documented example"
+    );
+}
+
+/// Contents of every fenced code block tagged `language` in `doc`, in order.
+///
+/// The opening line is a fence tagged with `language` and the closing line is
+/// a bare fence. Content keeps its line endings, so a `text` block can be
+/// compared with real stdout without reconstructing the trailing LF. Fences
+/// in other languages and unrelated documentation text are ignored.
+fn fenced_blocks(doc: &str, language: &str) -> Vec<String> {
+    let mut blocks = Vec::new();
+    let mut current: Option<String> = None;
+    for line in doc.split_inclusive('\n') {
+        if let Some(block) = current.as_mut() {
+            if line.trim_end() == "```" {
+                blocks.push(current.take().expect("open fence"));
+            } else {
+                block.push_str(line);
+            }
+        } else if line
+            .trim_end()
+            .strip_prefix("```")
+            .is_some_and(|info| info.trim() == language)
+        {
+            current = Some(String::new());
+        }
+    }
+    assert!(
+        current.is_none(),
+        "docs/cli.md has an unterminated ```{language} fence"
+    );
+    blocks
+}
+
+#[test]
+#[allow(
+    clippy::disallowed_macros,
+    reason = "the doc-sync test embeds docs/cli.md at build time on purpose"
+)]
+fn documented_examples_match_the_shared_doc_fixtures() {
+    const DOC: &str = include_str!("../../../docs/cli.md");
+
+    let json_blocks: Vec<Value> = fenced_blocks(DOC, "json")
+        .iter()
+        .map(|block| serde_json::from_str(block).expect("a ```json fence in docs/cli.md parses"))
+        .collect();
+    for (name, fixture) in [
+        ("DOC_V1_LOCAL_JSON", DOC_V1_LOCAL_JSON),
+        ("DOC_V1_SSH_JSON", DOC_V1_SSH_JSON),
+        ("DOC_V2_LOCAL_JSON", DOC_V2_LOCAL_JSON),
+    ] {
+        let expected: Value =
+            serde_json::from_str(fixture).expect("shared doc fixture is valid JSON");
+        assert!(
+            json_blocks.contains(&expected),
+            "docs/cli.md has no ```json fence that parses to {name}; update the shared fixture and the documentation together"
+        );
+    }
+
+    let text_blocks = fenced_blocks(DOC, "text");
+    assert!(
+        text_blocks.iter().any(|block| block == DOC_HUMAN_LOCAL_TEXT),
+        "docs/cli.md has no ```text fence matching DOC_HUMAN_LOCAL_TEXT; update the shared fixture and the documentation together"
     );
 }
 
@@ -1309,7 +1274,7 @@ fn ssh_merge_preserves_duplicate_units_and_operations_in_order() {
 }
 
 #[test]
-fn compact_and_pretty_output_are_the_same_value_with_one_trailing_lf() {
+fn verbose_compact_and_pretty_output_are_the_same_value_with_one_trailing_lf() {
     let compact =
         invoke(&documented_argv(EXAMPLE_TWO_COMMAND), b"").expect("spawn shell-cassandra");
     assert_success(&compact);
@@ -1327,7 +1292,7 @@ fn compact_and_pretty_output_are_the_same_value_with_one_trailing_lf() {
     assert_report_shape(&value);
 
     let mut pretty_args = documented_argv(EXAMPLE_TWO_COMMAND);
-    pretty_args.insert(5, "--pretty");
+    pretty_args.push("--pretty");
     let pretty = invoke(&pretty_args, b"").expect("spawn shell-cassandra");
     assert_success(&pretty);
     let pretty_text = std::str::from_utf8(&pretty.stdout).expect("pretty stdout is UTF-8");

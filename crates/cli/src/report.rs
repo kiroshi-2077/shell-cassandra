@@ -11,12 +11,8 @@ use crate::error::CliError;
 use crate::v1::{self, Report, SCHEMA_VERSION};
 
 /// The only engine entry point for this command.
-#[allow(
-    clippy::unnecessary_wraps,
-    reason = "the scaffold keeps analysis fallible at the CLI boundary"
-)]
-pub(crate) fn analyze(command: &str, shell: Shell, paths: &Paths) -> Result<OpsReport, CliError> {
-    Ok(shell_cassandra_shell::analyze_ops(command, shell, paths))
+pub(crate) fn analyze(command: &str, shell: Shell, paths: &Paths) -> OpsReport {
+    shell_cassandra_shell::analyze_ops(command, shell, paths)
 }
 
 /// Convert the final merged report without reordering or reinterpreting it.
@@ -44,7 +40,7 @@ pub(crate) fn convert(report: &OpsReport) -> Result<Report<'_>, CliError> {
 }
 
 /// Buffer one JSON object and its terminating LF before touching stdout.
-pub(crate) fn encode(report: &Report<'_>, pretty: bool) -> Result<Vec<u8>, CliError> {
+pub(crate) fn encode(report: &impl serde::Serialize, pretty: bool) -> Result<Vec<u8>, CliError> {
     let mut bytes = if pretty {
         serde_json::to_vec_pretty(report)
     } else {

@@ -4,6 +4,12 @@
 scope, supported build targets, resource policy and known limits. The current
 tagged pre-release is [`v0.1.0-alpha.1`](releases/v0.1.0-alpha.1.md).
 
+## Unreleased changes
+
+Source builds default to schema 2 summaries. Use `--verbose` for the alpha.1
+schema 1 report or `--human` for terminal text. Both JSON modes support
+`--pretty`. The sections below describe the published alpha.1 binary.
+
 ## Platforms and build coverage
 
 Prebuilt archives are produced by the release workflow for macOS arm64

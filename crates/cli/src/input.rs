@@ -112,6 +112,8 @@ mod tests {
             workspaces: workspaces.iter().map(|root| (*root).to_owned()).collect(),
             input: argv("true"),
             pretty: false,
+            verbose: false,
+            human: false,
         }
     }
 

@@ -5,7 +5,9 @@
 //! the documented schema v1 wire shape with the local mapping below, and
 //! compares that value with the JSON printed by the real binary. Hand-written
 //! canonical values (the two documented examples, a plain `rm` and a plain
-//! `chmod`) anchor both sides so they cannot agree on a shared misreading.
+//! `chmod`) anchor both sides so they cannot agree on a shared misreading. The
+//! default schema 2 summary is compared with an independent JSON-level
+//! projection of the verbose report written from `docs/cli.md`.
 
 #![allow(
     clippy::expect_used,
@@ -19,6 +21,7 @@ mod common;
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use common::examples::{DOC_V1_LOCAL_JSON, DOC_V1_SSH_JSON, DOC_V2_LOCAL_JSON};
 use common::*;
 use serde_json::{json, Value};
 use shell_cassandra_shell::{
@@ -174,16 +177,19 @@ fn expected_report(case: &Case) -> Value {
     map_report(&engine_report(case))
 }
 
-fn cli_args(case: &Case) -> Vec<&'static str> {
-    let mut args = vec![
-        "analyze",
+fn cli_args(case: &Case, verbose: bool) -> Vec<&'static str> {
+    let mut args = vec!["analyze"];
+    if verbose {
+        args.push("--verbose");
+    }
+    args.extend([
         "--shell",
         shell_wire(case.shell),
         "--cwd",
         case.cwd,
         "--home",
         case.home,
-    ];
+    ]);
     for &workspace in case.workspaces {
         args.push("--workspace");
         args.push(workspace);
@@ -194,7 +200,12 @@ fn cli_args(case: &Case) -> Vec<&'static str> {
 }
 
 fn cli_report(case: &Case) -> Value {
-    run_json(&cli_args(case), b"")
+    run_json(&cli_args(case, true), b"")
+}
+
+/// Run a corpus case without `--verbose`, so the CLI prints its default output.
+fn default_cli_report(case: &Case) -> Value {
+    run_json(&cli_args(case, false), b"")
 }
 
 // The three `corpus_covers_*` tests are corpus coverage checks over actual
@@ -392,6 +403,83 @@ fn engine_mapping_matches_cli_output_for_every_corpus_case() {
             case.shell, case.command
         );
     }
+}
+
+// --- Independent v1-to-v2 projection (written from docs/cli.md). ---
+
+/// Project a parsed schema-1 verbose report onto the documented schema-2 summary.
+///
+/// This is a JSON-value transformation only: it deliberately shares no code
+/// with the production summary and never looks at the engine structs.
+fn project_v2(verbose: &Value) -> Value {
+    let mut summary = serde_json::Map::new();
+    summary.insert("schema_version".to_owned(), json!(2));
+    summary.insert("coverage".to_owned(), verbose["coverage"].clone());
+    summary.insert(
+        "operations".to_owned(),
+        Value::Array(
+            verbose["operations"]
+                .as_array()
+                .expect("verbose operations must be an array")
+                .iter()
+                .map(project_operation_v2)
+                .collect(),
+        ),
+    );
+    let unknown_units: Vec<Value> = verbose["unknown_units"]
+        .as_array()
+        .expect("verbose unknown_units must be an array")
+        .iter()
+        .map(|unknown| unknown["program"].clone())
+        .collect();
+    if !unknown_units.is_empty() {
+        summary.insert("unknown_units".to_owned(), Value::Array(unknown_units));
+    }
+    Value::Object(summary)
+}
+
+/// Project one v1 operation: an exact target becomes `path`, other targets are
+/// kept whole; `executor` and `certainty` appear only when not the defaults.
+fn project_operation_v2(operation: &Value) -> Value {
+    let mut projected = serde_json::Map::new();
+    projected.insert("op".to_owned(), operation["op"].clone());
+    let target = &operation["target"];
+    if target["type"] == "exact" {
+        projected.insert("path".to_owned(), target["path"].clone());
+    } else {
+        projected.insert("target".to_owned(), target.clone());
+    }
+    let executor = &operation["executor"];
+    if executor["type"] != "local" {
+        projected.insert("executor".to_owned(), executor.clone());
+    }
+    if operation["certainty"] != "exact" {
+        projected.insert("certainty".to_owned(), operation["certainty"].clone());
+    }
+    Value::Object(projected)
+}
+
+#[test]
+fn default_output_is_the_documented_v2_projection_of_verbose_output() {
+    for case in CORPUS {
+        let name = case.name;
+        let verbose = cli_report(case);
+        let expected = project_v2(&verbose);
+        let actual = default_cli_report(case);
+        assert_eq!(
+            actual, expected,
+            "case `{name}` (shell {:?}): default v2 output is not the documented projection of the verbose report for command {:?}",
+            case.shell, case.command
+        );
+    }
+
+    // The documented schema-2 example is the hand-written anchor for the first
+    // documented command under the default output mode.
+    assert_eq!(
+        default_cli_report(corpus_case("doc_local_example")),
+        parse_canonical(DOC_V2_LOCAL_JSON),
+        "default CLI output differs from the documented schema 2 example"
+    );
 }
 
 fn wire_values<'a>(items: impl Iterator<Item = &'a Value>, key: &str) -> BTreeSet<&'a str> {
@@ -821,6 +909,7 @@ fn parse_limit_report_has_empty_units_and_matches_engine() {
     let actual = run_json(
         &[
             "analyze",
+            "--verbose",
             "--cwd",
             "/work",
             "--home",
@@ -847,117 +936,6 @@ fn parse_limit_report_has_empty_units_and_matches_engine() {
 }
 
 // --- Hand-written canonical values, independent of the mapping above. ---
-
-const LOCAL_DOC_EXAMPLE_JSON: &str = r#"{
-  "schema_version": 1,
-  "coverage": "complete",
-  "operations": [
-    {
-      "executor": {"type": "local"},
-      "op": "read",
-      "target": {"type": "exact", "path": "/work/input.txt"},
-      "certainty": "exact",
-      "source_unit": 0,
-      "raw_arg": "input.txt"
-    },
-    {
-      "executor": {"type": "local"},
-      "op": "write",
-      "target": {"type": "exact", "path": "/work/output.txt"},
-      "certainty": "exact",
-      "source_unit": null,
-      "raw_arg": "output.txt"
-    }
-  ],
-  "units": [
-    {
-      "executor": {"type": "local"},
-      "unit_index": 0,
-      "shell": "posix",
-      "program": "cat",
-      "key": "cat",
-      "args": [{"type": "known", "text": "input.txt"}],
-      "dir": null,
-      "other_dirs": [],
-      "wrappers": [],
-      "stage": null,
-      "handled_by_builtin": true
-    }
-  ],
-  "unknown_units": [],
-  "non_file_ops": 0
-}"#;
-
-const SSH_DOC_EXAMPLE_JSON: &str = r#"{
-  "schema_version": 1,
-  "coverage": "partial",
-  "operations": [
-    {
-      "executor": {"type": "local"},
-      "op": "write",
-      "target": {"type": "exact", "path": "/work/status.txt"},
-      "certainty": "exact",
-      "source_unit": null,
-      "raw_arg": "status.txt"
-    },
-    {
-      "executor": {"type": "ssh", "host": "build", "user": "dev", "port": 2222},
-      "op": "read",
-      "target": {"type": "dynamic", "raw": "config", "cwd": null},
-      "certainty": "exact",
-      "source_unit": 1,
-      "raw_arg": "config"
-    }
-  ],
-  "units": [
-    {
-      "executor": {"type": "local"},
-      "unit_index": 0,
-      "shell": "posix",
-      "program": "ssh",
-      "key": "ssh",
-      "args": [
-        {"type": "known", "text": "-p"},
-        {"type": "known", "text": "2222"},
-        {"type": "known", "text": "dev@build"},
-        {"type": "known", "text": "cat config | oddtool"}
-      ],
-      "dir": null, "other_dirs": [], "wrappers": [], "stage": null,
-      "handled_by_builtin": true
-    },
-    {
-      "executor": {"type": "ssh", "host": "build", "user": "dev", "port": 2222},
-      "unit_index": 1,
-      "shell": "posix",
-      "program": "cat",
-      "key": "cat",
-      "args": [{"type": "known", "text": "config"}],
-      "dir": null, "other_dirs": [], "wrappers": [],
-      "stage": {"pipeline": 1, "index": 0},
-      "handled_by_builtin": true
-    },
-    {
-      "executor": {"type": "ssh", "host": "build", "user": "dev", "port": 2222},
-      "unit_index": 2,
-      "shell": "posix",
-      "program": "oddtool",
-      "key": "oddtool",
-      "args": [],
-      "dir": null, "other_dirs": [], "wrappers": [],
-      "stage": {"pipeline": 1, "index": 1},
-      "handled_by_builtin": false
-    }
-  ],
-  "unknown_units": [
-    {
-      "unit_index": 2,
-      "program": "oddtool",
-      "key": "oddtool",
-      "reason": "program is not covered by built-in or extension file-op rules"
-    }
-  ],
-  "non_file_ops": 0
-}"#;
 
 // Transcribed by hand from the schema: `rm -rf temp` deletes a tree.
 const RM_TREE_JSON: &str = r#"{
@@ -1032,8 +1010,8 @@ fn parse_canonical(text: &str) -> Value {
 #[test]
 fn canonical_reports_match_hand_written_values() {
     let canonical = [
-        ("doc_local_example", LOCAL_DOC_EXAMPLE_JSON),
-        ("ssh_doc_example", SSH_DOC_EXAMPLE_JSON),
+        ("doc_local_example", DOC_V1_LOCAL_JSON),
+        ("ssh_doc_example", DOC_V1_SSH_JSON),
         ("rm_tree", RM_TREE_JSON),
         ("chmod_plain", CHMOD_JSON),
     ];

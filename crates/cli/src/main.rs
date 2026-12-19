@@ -1,7 +1,9 @@
 //! Shell Cassandra CLI process boundary. See docs/cli.md for the wire contract.
 
 mod args;
+mod compact;
 mod error;
+mod human;
 mod input;
 mod report;
 mod v1;
@@ -39,9 +41,18 @@ fn run(
         }) => {
             let (shell, paths) = input::context(&args)?;
             let command = input::read_command(&args.input, stdin)?;
-            let report = report::analyze(&command, shell, &paths)?;
+            let report = report::analyze(&command, shell, &paths);
             let dto = report::convert(&report)?;
-            report::encode(&dto, args.pretty)?
+            if args.verbose {
+                report::encode(&dto, args.pretty)?
+            } else {
+                let summary = compact::summarize(&dto);
+                if args.human {
+                    human::render(&summary)
+                } else {
+                    report::encode(&summary, args.pretty)?
+                }
+            }
         }
         Err(info)
             if matches!(
@@ -126,7 +137,7 @@ mod tests {
         run(cli, counting_reader(&consumed, 8), &mut stdout).unwrap();
         assert_eq!(consumed.get(), 0);
         let value: serde_json::Value = serde_json::from_slice(&stdout).unwrap();
-        assert_eq!(value["schema_version"], 1);
+        assert_eq!(value["schema_version"], 2);
         assert_eq!(value["coverage"], "complete");
     }
 

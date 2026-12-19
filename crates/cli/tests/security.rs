@@ -292,6 +292,7 @@ fn run_with_deadline(fixture: &Fixture, args: &[&str], input: &[u8], command: &s
 fn run_analysis(fixture: &Fixture, shell: &str, command: &str) -> Value {
     let args = [
         "analyze",
+        "--verbose",
         "--shell",
         shell,
         "--cwd",
@@ -304,7 +305,7 @@ fn run_analysis(fixture: &Fixture, shell: &str, command: &str) -> Value {
 
 /// Analyze `--stdin` from the fixture root and expect the fixed POSIX cwd.
 fn run_stdin_analysis(fixture: &Fixture, command: &str) -> Value {
-    let args = ["analyze", "--cwd", POSIX_CWD, "--stdin"];
+    let args = ["analyze", "--verbose", "--cwd", POSIX_CWD, "--stdin"];
     run_with_deadline(fixture, &args, command.as_bytes(), command)
 }
 

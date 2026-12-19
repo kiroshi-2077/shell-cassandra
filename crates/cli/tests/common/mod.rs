@@ -17,6 +17,8 @@
     reason = "test helpers are shared across several integration-test binaries"
 )]
 
+pub mod examples;
+
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};

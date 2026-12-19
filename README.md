@@ -49,8 +49,10 @@ printf '%s' 'cat input.txt > output.txt' | \
   ./target/release/shell-cassandra analyze --shell posix --cwd /work --stdin
 ```
 
-Both print the same compact JSON object; add `--pretty` to indent it. The
-[CLI v1 protocol](docs/cli.md) covers options, schema and
+Both print compact schema 2 JSON. Use `--human` for one operation per line
+or `--verbose` for the full schema 1 JSON from alpha.1. Add `--pretty` to
+indent either JSON format. These new modes require a build from source. The
+[CLI protocol](docs/cli.md) covers options, schema and
 [complete examples](docs/cli.md#complete-examples). Use `--command=-TEXT` when
 the command text begins with `-`; the attached form is required. From another
 program, pass an argument array directly. The other dialects are
@@ -64,11 +66,11 @@ omit caller-supplied values. Inputs and reports may still contain secrets from
 commands, operands, expressions, hostnames and nested scripts; prefer stdin for
 sensitive input to keep it out of argv.
 
-CLI v1 uses the built-in analyzer only and does not load YAML rules. YAML rules
+CLI uses the built-in analyzer only and does not load YAML rules. YAML rules
 are library-only: pass the `shell-cassandra-ops-yaml` registry to
 `shell-cassandra-shell`'s `analyze_ops_with`. The `shell-cassandra-cli` package
 version is 0.1.0-alpha.1 (`shell-cassandra --version`), independent of the JSON
-`schema_version` (1). CLI v1 is an alpha developer preview; see the
+`schema_version` (2 by default, 1 with `--verbose`). CLI is an alpha developer preview; see the
 [CLI release notes](docs/cli-release-notes.md) for platform status and
 resource limits, and [analysis limits](docs/design/shell-operations.md#limitations)
 for engine behavior.
@@ -123,7 +125,7 @@ See [analysis limits](docs/design/shell-operations.md#limitations).
 
 | Crate | Purpose |
 | --- | --- |
-| [shell-cassandra-cli](docs/cli.md) | Structured JSON CLI (`schema_version` 1) wrapping the built-in analyzer |
+| [shell-cassandra-cli](docs/cli.md) | JSON and text CLI wrapping the built-in analyzer |
 | [shell-cassandra-shell](crates/shell/README.md) | POSIX shell, PowerShell and cmd analysis, redirects, directory changes, selected Git reads and one SSH hop |
 | [shell-cassandra-core](crates/core/README.md) | POSIX and Windows path handling and glob matching |
 | [shell-cassandra-code](crates/code/README.md) | Inline Python, JavaScript, Ruby and Perl analysis |

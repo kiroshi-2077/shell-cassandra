@@ -34,11 +34,11 @@ printf '%s' 'cat input.txt > output.txt' | \
   ./target/release/shell-cassandra analyze --shell posix --cwd /work --stdin
 ```
 
-两条命令输出同一个紧凑 JSON 对象，加 `--pretty` 可缩进。选项、字段说明和[完整示例](docs/cli.md#complete-examples)见 [CLI v1 协议](docs/cli.md)。命令文本以 `-` 开头时必须使用 `--command=-TEXT` 这种紧贴写法；由其他程序调用时，直接传入参数数组。其他方言是 `--shell powershell` 和 `--shell cmd`。
+两条命令默认输出精简 JSON（协议 v2）。用 `--human` 逐行查看文件操作，用 `--verbose` 获取与 alpha.1 兼容的完整 JSON（协议 v1）。两种 JSON 都能加 `--pretty` 缩进。新模式需从源码构建。选项、字段说明和[完整示例](docs/cli.md#complete-examples)见 [CLI 协议](docs/cli.md)。命令文本以 `-` 开头时必须使用 `--command=-TEXT` 这种紧贴写法；由其他程序调用时，直接传入参数数组。其他方言是 `--shell powershell` 和 `--shell cmd`。
 
 退出码 0 表示报告、`--help` 或 `--version`，2 表示用法或输入校验错误，1 表示运行时、I/O、编码或转换失败。覆盖度不影响退出码：`complete`、`partial` 和 `opaque` 都退出 0，读取 stdout 前请先检查退出状态。诊断写到 stderr，不包含调用方提供的值。输入和报告仍可能包含命令、操作数、表达式、主机名和嵌套脚本中的敏感信息；敏感输入请优先走 stdin，避免进入 argv。
 
-CLI v1 只使用内置分析器，不加载 YAML 规则。YAML 规则仅在库内可用：把 `shell-cassandra-ops-yaml` 注册表传给 `shell-cassandra-shell` 的 `analyze_ops_with`。CLI 包版本 0.1.0-alpha.1 与 JSON 的 `schema_version` 1 相互独立。CLI v1 目前是 alpha 开发者预览版，平台状态与资源限制见 [CLI 发布说明](docs/cli-release-notes.md)，引擎行为限制见[已知限制](docs/design/shell-operations.md#limitations)。
+CLI 只使用内置分析器，不加载 YAML 规则。YAML 规则仅在库内可用：把 `shell-cassandra-ops-yaml` 注册表传给 `shell-cassandra-shell` 的 `analyze_ops_with`。CLI 包版本 0.1.0-alpha.1 与 JSON 的 `schema_version` 相互独立。CLI 目前是 alpha 开发者预览版，平台状态与资源限制见 [CLI 发布说明](docs/cli-release-notes.md)，引擎行为限制见[已知限制](docs/design/shell-operations.md#limitations)。
 
 ## 在 Rust 中使用
 
@@ -81,7 +81,7 @@ fn main() {
 
 | Crate | 用途 |
 | --- | --- |
-| [shell-cassandra-cli](docs/cli.md) | 输出结构化 JSON（`schema_version` 1）的内置分析器 CLI |
+| [shell-cassandra-cli](docs/cli.md) | 输出 JSON 或纯文本的内置分析器 CLI |
 | [shell-cassandra-shell](crates/shell/README.md) | 解析 POSIX Shell、PowerShell 和 cmd，跟踪重定向、目录切换、部分只读 Git 命令和单层 SSH |
 | [shell-cassandra-core](crates/core/README.md) | 处理 POSIX 和 Windows 路径及通配模式 |
 | [shell-cassandra-code](crates/code/README.md) | 读取内联 Python、JavaScript、Ruby 和 Perl 代码，另有[中文 API 文档](crates/code/API.md) |

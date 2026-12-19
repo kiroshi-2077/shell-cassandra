@@ -152,7 +152,7 @@ jobs:
           fi
 
           report="$("$binary" analyze --shell posix --cwd /work --command 'cat input.txt > output.txt')"
-          for expected in '"schema_version":1' '"coverage":"complete"' '"op":"read"' '"op":"write"'; do
+          for expected in '"schema_version":2' '"coverage":"complete"' '"op":"read"' '"op":"write"'; do
             if [[ "$report" != *"$expected"* ]]; then
               echo "::error::Report is missing $expected"
               printf '%s\n' "$report"

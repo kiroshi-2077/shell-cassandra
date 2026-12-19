@@ -1,7 +1,7 @@
-# Shell Cassandra CLI v1
+# Shell Cassandra CLI
 
 **Status.** Implemented as an alpha developer preview. Argument parsing, context
-construction, input validation, static analysis, schema v1 conversion and UTF-8
+construction, input validation, static analysis, report conversion and UTF-8
 output are covered by the unit tests in `crates/cli/src` and the black-box
 suites in `crates/cli/tests`. The examples below are compared with real output
 in those tests.
@@ -35,7 +35,9 @@ no copy of the input command. Diagnostics omit caller-supplied values.
 | `--workspace DIR` | Repeat to supply roots in order. If omitted use only the effective cwd. Explicit roots replace that default. |
 | `--command TEXT` | One argv value. Use `--command=-text` for a leading dash. Does not read stdin. |
 | `--stdin` | Read one command through EOF. The caller must close the pipe. |
-| `--pretty` | Off. Indent the same JSON object when present. |
+| `--pretty` | Indent either JSON format. |
+| `--verbose` | Emit the original full schema 1 JSON report. |
+| `--human` | Print text. Incompatible with both JSON flags. |
 | `--help`, `--version` | Also available at the root. Print text to stdout and exit 0 without analysis. |
 
 Exactly one input source is required. Only `--workspace` may repeat. Missing
@@ -57,14 +59,14 @@ internal analysis limits on accepted text are reported through coverage.
 
 ## Resource bounds and preview status
 
-Version 1 is an alpha developer preview for trusted input. The 65,536-byte
+The CLI is an alpha developer preview for trusted input. The 65,536-byte
 budget above limits command text only: `--cwd`, `--home` and `--workspace`
 values are not counted, and the report has no output-size or memory cap. Path
 context and SSH host names are repeated in every operation, so a small command
 can produce a report many times larger than its input. The CLI encodes the
-whole JSON object in memory before writing it.
+whole report in memory before writing it.
 
-Do not pass untrusted input to v1 until a defined and enforced resource budget
+Do not pass untrusted input to the CLI until a defined and enforced resource budget
 exists. Callers should apply process memory, CPU and wall-clock limits and
 bound report size while reading. See [report size and resource
 bounds](cli-resource-bounds.md) for measurements at 2,000 operations and
@@ -75,7 +77,7 @@ status and known limits.
 
 | Exit | stdout | stderr |
 | --- | --- | --- |
-| 0 | One UTF-8 JSON object followed by LF, compact by default. Help and version are text exceptions. | Empty |
+| 0 | One UTF-8 JSON object followed by LF, or LF-terminated text with `--human`. Help and version are text exceptions. | Empty |
 | 2 | Empty | Argument or input validation diagnostic |
 | 1 | Empty before writing starts | Runtime diagnostic for I/O, read, unsupported conversion or encoding failures |
 
@@ -84,7 +86,55 @@ Always check status before consuming output. Never infer coverage from status.
 `complete`, `partial` and `opaque` all succeed. The CLI supplies no risk score,
 permission check or policy decision. See [analysis limits](design/shell-operations.md#limitations).
 
-## Schema 1
+## Default output (schema 2)
+
+The two commands above produce this summary with `--pretty`:
+
+```json
+{
+  "schema_version": 2,
+  "coverage": "complete",
+  "operations": [
+    {
+      "op": "read",
+      "path": "/work/input.txt"
+    },
+    {
+      "op": "write",
+      "path": "/work/output.txt"
+    }
+  ]
+}
+```
+
+The three top-level fields above are required. When present, `unknown_units`
+lists unrecognized or incompletely analyzed program names in engine order.
+Use `--verbose` for reasons, source references, raw arguments, the unit table
+and the count of non-file operations. Existing schema 1 consumers upgrading
+from alpha.1 should add `--verbose`.
+
+Each operation includes `op` and exactly one of `path` (exact path) or
+`target` (schema 1 glob, tree, dynamic or unbounded object). Missing
+`executor` means local. SSH and unknown executors retain their schema 1
+objects. Missing `certainty` means exact. A possible operation carries
+`"certainty": "possible"` even when its path is exact.
+
+## Terminal output
+
+With `--human` the same example prints:
+
+```text
+READ    /work/input.txt
+WRITE   /work/output.txt
+```
+
+Operation lines in mixed or remote reports carry the execution location.
+Incomplete coverage, unknown or incomplete commands, possible effects and
+non-exact targets are marked explicitly. Unknown or incomplete units are listed
+by program name only; use JSON for automation and `--verbose` for details such
+as reasons and unit metadata.
+
+## Schema 1 (`--verbose`)
 
 The [Serde model](../crates/cli/src/v1.rs) defines the wire fields. All listed
 keys are required for their object or selected variant. `?` below allows JSON
@@ -149,7 +199,7 @@ engine upgrades. Human-readable reasons are opaque strings, not stable codes.
 
 ## Complete examples
 
-Both invocations above produce the same object, shown indented.
+Add `--verbose --pretty` to either invocation above to reproduce this report.
 
 ```json
 {

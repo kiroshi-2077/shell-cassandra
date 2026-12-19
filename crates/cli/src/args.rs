@@ -17,7 +17,7 @@ pub(crate) struct Cli {
 
 #[derive(Subcommand)]
 pub(crate) enum Action {
-    /// Predict filesystem operations for one command (JSON schema v1).
+    /// Predict filesystem operations for one command (compact JSON by default).
     Analyze(AnalyzeArgs),
 }
 
@@ -45,6 +45,14 @@ pub(crate) struct AnalyzeArgs {
     /// Indent the JSON report.
     #[arg(long)]
     pub pretty: bool,
+
+    /// Emit the full schema v1 JSON report, including arguments and unit metadata.
+    #[arg(long)]
+    pub verbose: bool,
+
+    /// Print terminal text (one line per operation) instead of JSON. Incompatible with --pretty and --verbose.
+    #[arg(long, conflicts_with_all = ["pretty", "verbose"])]
+    pub human: bool,
 }
 
 #[derive(Args)]

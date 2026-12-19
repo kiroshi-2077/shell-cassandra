@@ -27,9 +27,10 @@ const POSIX_HOME: &str = "/home/local";
 const WINDOWS_CWD: &str = r"C:\work";
 const WINDOWS_HOME: &str = r"C:\Users\local";
 
-const POSIX_BASE: &[&str] = &["analyze", "--cwd", POSIX_CWD];
+const POSIX_BASE: &[&str] = &["analyze", "--verbose", "--cwd", POSIX_CWD];
 const POWERSHELL_BASE: &[&str] = &[
     "analyze",
+    "--verbose",
     "--shell",
     "powershell",
     "--cwd",
@@ -39,6 +40,7 @@ const POWERSHELL_BASE: &[&str] = &[
 ];
 const CMD_BASE: &[&str] = &[
     "analyze",
+    "--verbose",
     "--shell",
     "cmd",
     "--cwd",
@@ -1555,8 +1557,18 @@ fn complete_partial_and_opaque_coverage_all_exit_zero() {
         ("$CMD arg", "opaque"),
         ("tar -xPf backup.tar", "opaque"),
     ] {
-        let output = invoke(&["analyze", "--cwd", "/work", "--command", command], b"")
-            .expect("spawn shell-cassandra");
+        let output = invoke(
+            &[
+                "analyze",
+                "--verbose",
+                "--cwd",
+                "/work",
+                "--command",
+                command,
+            ],
+            b"",
+        )
+        .expect("spawn shell-cassandra");
         assert_success(&output);
         let value = parse_json(&output.stdout);
         assert_eq!(at(&value, "coverage"), coverage, "command: {command}");
