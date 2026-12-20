@@ -56,6 +56,6 @@ cargo-llvm-cov and the matching llvm-tools-preview component.
 
 ## Licensing
 
-Unless explicitly stated otherwise, contributions are offered under the
-[MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) license at the recipient's
-option. Preserve [upstream attribution](NOTICE).
+Unless explicitly stated otherwise, you offer your original contributions
+under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Preserve
+[upstream attribution](NOTICE) and all third-party license notices.

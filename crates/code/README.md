@@ -67,4 +67,5 @@ spent: every later question within it gets the cautious answer.
 
 ## License
 
-[MIT](../../LICENSE-MIT) or [Apache-2.0](../../LICENSE-APACHE), at your option.
+Shell Cassandra's original contributions are licensed under
+[MITNC-1.0](../../LICENSE). See [NOTICE](../../NOTICE) for upstream terms.

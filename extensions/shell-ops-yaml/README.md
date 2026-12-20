@@ -28,4 +28,5 @@ Overrides are disabled by default. See the [rule model](../../docs/design/shell-
 and [example log reader](examples/analyze_jsonl.rs). The example assumes a
 synthetic home directory of `/home/me` and prints input data.
 
-Licensed under [MIT](../../LICENSE-MIT) or [Apache-2.0](../../LICENSE-APACHE).
+Shell Cassandra's original contributions are licensed under
+[MITNC-1.0](../../LICENSE). See [NOTICE](../../NOTICE) for upstream terms.

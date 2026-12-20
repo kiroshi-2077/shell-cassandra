@@ -178,5 +178,9 @@ Shell Cassandra is an independent derivative of
 It replaces the guard verdict API with file-operation reports.
 See [NOTICE](NOTICE) for attribution and the upstream revision.
 
-Choose either the [MIT License](LICENSE-MIT) or the
-[Apache License, Version 2.0](LICENSE-APACHE).
+Shell Cassandra's original contributions are available under the
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). This source-available
+license excludes Anthropic and the other parties defined in Section 2.
+
+Code inherited from milo-guards remains available under either the
+[MIT License](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE).
