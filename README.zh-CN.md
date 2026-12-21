@@ -127,6 +127,4 @@ cargo run --locked -q -p shell-cassandra-shell --example probe -- \
 
 Shell Cassandra 基于 Camilo Azula 的 [milo-guards](https://github.com/camiloazula/milo-guards) 独立发展，将原有的风险判定接口改为文件操作报告。原作者署名和上游版本见 [NOTICE](NOTICE)。
 
-Shell Cassandra 的原创部分采用 [MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE)。这是一份源码可用许可证，其第 2 条将 Anthropic 等主体排除在授权范围之外。
-
-继承自 milo-guards 的代码仍可任选 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 许可证使用。
+可任选 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 许可证使用。

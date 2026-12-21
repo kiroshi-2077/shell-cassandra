@@ -28,5 +28,6 @@ shell-cassandra-core = { path = "../shell-cassandra/crates/core" }
 
 ## License
 
-Shell Cassandra's original contributions are licensed under
-[MITNC-1.0](../../LICENSE). See [NOTICE](../../NOTICE) for upstream terms.
+MIT or Apache-2.0, at your option
+([LICENSE-MIT](../../LICENSE-MIT),
+[LICENSE-APACHE](../../LICENSE-APACHE)).

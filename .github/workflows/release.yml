@@ -179,9 +179,9 @@ jobs:
           stage="dist/${name}"
           mkdir -p "$stage"
           cp "target/${{ matrix.target }}/release/shell-cassandra" "$stage/shell-cassandra"
-          cp README.md LICENSE LICENSE-MIT LICENSE-APACHE NOTICE "$stage/"
+          cp README.md LICENSE-MIT LICENSE-APACHE NOTICE "$stage/"
           tar -czf "dist/${name}.tar.gz" -C "$stage" \
-            shell-cassandra README.md LICENSE LICENSE-MIT LICENSE-APACHE NOTICE
+            shell-cassandra README.md LICENSE-MIT LICENSE-APACHE NOTICE
 
       - name: Package archive (Windows)
         if: runner.os == 'Windows'
@@ -191,11 +191,10 @@ jobs:
           $stage = "dist/$name"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/shell-cassandra.exe" "$stage/shell-cassandra.exe"
-          Copy-Item -Path README.md, LICENSE, LICENSE-MIT, LICENSE-APACHE, NOTICE -Destination $stage
+          Copy-Item -Path README.md, LICENSE-MIT, LICENSE-APACHE, NOTICE -Destination $stage
           $files = @(
             "$stage/shell-cassandra.exe",
             "$stage/README.md",
-            "$stage/LICENSE",
             "$stage/LICENSE-MIT",
             "$stage/LICENSE-APACHE",
             "$stage/NOTICE"
